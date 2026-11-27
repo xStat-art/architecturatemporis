@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="sr-Latn-ME">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATRC · Pojmovi i istraživanje u Dobroti</title>
+<meta name="description" content="Architectura Temporis Research Centre: pojmovnik metodike s pretragom, kako se pridružiti istraživanju u Dobroti i video za obuku.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black:#0A0A0A; --dark:#111111; --panel:#1C1C1C; --line:#303030; --white:#F8F8F6;
+    --grey-3:#8a8a8a; --grey-4:#A0A0A0; --orange:#C8650A; --orange-bright:#E8791A; --blue:#1e7cff;
+    --font-display:'Arial Black','Helvetica Neue',Arial,sans-serif;
+    --font-body:Arial,'Helvetica Neue',sans-serif;
+    --font-mono:'Courier New',Courier,monospace;
+  }
+  html { scroll-behavior:smooth; scroll-padding-top:150px; }
+  body { font-family:var(--font-body); background:var(--dark); color:var(--white); min-height:100vh; }
+  a { color:var(--orange-bright); }
+  .top-bar { padding:20px 24px; border-bottom:1px solid var(--line); }
+  .top-bar-logo { font-size:11px; letter-spacing:3px; color:var(--grey-3); text-transform:uppercase; text-decoration:none; }
+  .top-bar-logo span { color:var(--orange); }
+  .hero { max-width:780px; margin:0 auto; padding:48px 24px 8px; }
+  .eyebrow { font-size:11px; letter-spacing:2px; color:var(--grey-3); text-transform:uppercase; margin-bottom:12px; }
+  h1 { font-family:var(--font-display); font-size:32px; line-height:1.25; margin-bottom:16px; max-width:640px; }
+  @media (max-width:520px){ h1{font-size:26px;} }
+  .lede { color:var(--grey-4); font-size:15px; line-height:1.65; max-width:620px; }
+  .jump { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+  .jump a { font-size:12px; letter-spacing:1px; text-transform:uppercase; text-decoration:none; color:var(--white);
+    border:1px solid var(--line); border-radius:99px; padding:8px 14px; }
+  .jump a:hover { border-color:var(--orange); }
+  .wrap { max-width:780px; margin:0 auto; padding:8px 24px 64px; }
+  section { padding-top:44px; }
+  .section-label { font-size:11px; letter-spacing:1.5px; color:var(--orange); text-transform:uppercase; margin-bottom:10px; }
+  h2 { font-size:21px; line-height:1.3; margin-bottom:14px; }
+  p { font-size:15px; line-height:1.7; color:#d6d6d2; margin-bottom:14px; max-width:660px; }
+
+  /* search */
+  .searchbar { position:sticky; top:0; z-index:5; background:var(--dark); padding:14px 0 12px; border-bottom:1px solid var(--line); margin-top:18px; }
+  .searchbox { position:relative; }
+  .searchbox input { width:100%; font:inherit; font-size:17px; color:var(--white); background:var(--panel);
+    border:1px solid var(--line); border-radius:10px; padding:14px 44px 14px 16px; }
+  .searchbox input:focus { outline:2px solid var(--orange); outline-offset:1px; border-color:var(--orange); }
+  .searchbox input::placeholder { color:var(--grey-3); }
+  input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; display:none; }
+  .clear { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:36px; height:36px; border:0; background:none;
+    color:var(--grey-4); font-size:22px; cursor:pointer; display:none; }
+  .clear.on { display:block; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chip { font:inherit; font-size:11.5px; letter-spacing:.8px; text-transform:uppercase; color:var(--grey-4); background:none;
+    border:1px solid var(--line); border-radius:99px; padding:6px 12px; cursor:pointer; }
+  .chip[aria-pressed="true"] { color:var(--white); border-color:var(--orange); background:rgba(200,101,10,.15); }
+  .count { font-size:12px; color:var(--grey-3); margin-top:10px; min-height:16px; }
+
+  .cat-h { font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--orange); margin:34px 0 4px; }
+  .term { border-bottom:1px solid var(--line); padding:18px 0 16px; scroll-margin-top:150px; }
+  .term.flash { animation:flash 1.6s ease-out; }
+  @keyframes flash { 0%{background:rgba(200,101,10,.22);} 100%{background:transparent;} }
+  .term h3 { font-size:17px; line-height:1.35; color:var(--white); }
+  .term .me { font-size:13.5px; color:var(--grey-4); font-style:italic; margin:2px 0 8px; }
+  .term .def { font-size:14.5px; line-height:1.65; color:#d6d6d2; max-width:660px; }
+  .term .def em { color:var(--white); }
+  .term .def strong { color:var(--white); }
+  .formula { font-family:var(--font-mono); font-size:13px; line-height:1.5; color:var(--white); background:var(--panel);
+    border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-top:10px; overflow-x:auto; white-space:nowrap; }
+  .see { font-size:12.5px; color:var(--grey-3); margin-top:10px; line-height:1.9; }
+  .see a { display:inline-block; margin:0 4px 0 0; padding:0 8px; border:1px solid var(--line); border-radius:99px; text-decoration:none; color:var(--grey-4); }
+  .see a:hover { border-color:var(--orange); color:var(--white); }
+  mark { background:rgba(232,121,26,.35); color:inherit; border-radius:2px; }
+  .empty { padding:36px 0; color:var(--grey-4); font-size:15px; line-height:1.7; display:none; }
+  .empty.on { display:block; }
+
+  /* join */
+  .steps { list-style:none; counter-reset:s; margin:16px 0 8px; }
+  .steps li { counter-increment:s; position:relative; padding:12px 0 12px 44px; border-bottom:1px solid var(--line);
+    font-size:14.5px; line-height:1.65; color:#d6d6d2; max-width:660px; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:11px; width:28px; height:28px; border-radius:50%;
+    border:1px solid var(--orange); color:var(--orange-bright); font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .steps li strong { color:var(--white); }
+  .note { font-size:12.5px; line-height:1.6; color:var(--grey-3); max-width:660px; margin-top:10px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-top:16px; max-width:660px; }
+  .card h3 { font-size:16px; margin-bottom:6px; }
+  .card p { margin-bottom:10px; font-size:14px; }
+  .btn { display:inline-block; font-size:12px; letter-spacing:2px; text-transform:uppercase; text-decoration:none;
+    padding:12px 22px; border:1px solid var(--orange); color:var(--orange-bright); border-radius:4px; }
+  .btn:hover { background:rgba(200,101,10,.15); }
+  .btn.off { border-color:var(--line); color:var(--grey-3); pointer-events:none; }
+  .contact-row { display:flex; gap:16px; padding:7px 0; font-size:14px; flex-wrap:wrap; }
+  .contact-lbl { width:110px; flex-shrink:0; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--grey-3); padding-top:2px; }
+  footer { max-width:780px; margin:0 auto; padding:0 24px 40px; font-size:10.5px; letter-spacing:1px; color:#555; text-transform:uppercase; }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} .term.flash{animation:none;} }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a class="top-bar-logo" href="index.html">AT<span>RC</span> · Architectura Temporis Research Centre</a>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">Pojmovnik · Dobrota · Video za obuku</div>
+  <h1>Pojmovi metodike, i kako se pridružiti istraživanju</h1>
+  <p class="lede">Metodika je nova, a pojmova u njoj ima mnogo. Termini su na engleskom, onako kako se koriste u metodici, a objašnjenja su na crnogorskom. Ukucajte riječ u pretragu, na engleskom ili na crnogorskom.</p>
+  <nav class="jump" aria-label="Sadržaj stranice">
+    <a href="#pojmovi">Pojmovi i pretraga</a>
+    <a href="#dobrota">Istraživanje u Dobroti</a>
+    <a href="#obuka">Video za obuku</a>
+  </nav>
+</div>
+
+<div class="wrap">
+
+<section id="pojmovi">
+  <div class="section-label">Glossary · pojmovi</div>
+  <h2>Pretraga pojmova</h2>
+
+  <div class="searchbar">
+    <div class="searchbox">
+      <label for="q" style="position:absolute;left:-9999px">Pretraga pojmova</label>
+      <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="Na primjer: patina, PSM, zona, setting …">
+      <button class="clear" id="clear" type="button" aria-label="Obriši pretragu">×</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter po temi"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+
+  <div id="list"></div>
+  <div class="empty" id="empty">
+    Nema rezultata. Pokušajte drugu riječ ili skinite filter teme.<br>
+    Ako pojam koji tražite nedostaje, pošaljite pitanje na <a href="mailto:info@architecturatemporis.com">info@architecturatemporis.com</a>.
+  </div>
+  <p class="note">Brojke u primjerima su uslovne. Dijelovi označeni kao „u razradi“ još nisu dio formule indeksa.</p>
+</section>
+
+<section id="dobrota">
+  <div class="section-label">Join the research · pridružite se</div>
+  <h2>Istraživanje u Dobroti</h2>
+  <p>Pilot-studija mjeri zonu u Dobroti, u okviru UNESCO-ove baštine Kotora. Terenski dio traje u novembru i decembru 2026. Svaki objekat mjere tri istraživača, nezavisno jedan od drugoga.</p>
+  <ol class="steps">
+    <li><strong>Pogledajte video za obuku.</strong> U njemu je objašnjeno šta se mjeri, kako se radi na terenu i šta se dobija na kraju.</li>
+    <li><strong>Javite se na e-mail.</strong> Napišite ime i dvije-tri rečenice o sebi. Koordinator će vam poslati raspored i pojedinosti.</li>
+    <li><strong>Pripremite telefon.</strong> Potrebni su napunjena baterija, internet i uključena lokacija: obrazac sam uzima koordinate.</li>
+    <li><strong>Mjerite samostalno.</strong> Na terenu se ne dogovarate s drugim istraživačima o ocjenama. Obrazac i štampanu terensku metodičku dobijate od koordinatora.</li>
+  </ol>
+  <p class="note">Ako vlasnik objekta ne želi mjerenje, objekat se ne mjeri. Studenti ne upravljaju dronom.</p>
+  <div class="card">
+    <div class="contact-row"><div class="contact-lbl">E-mail</div><div><a href="mailto:info@architecturatemporis.com">info@architecturatemporis.com</a></div></div>
+    <div class="contact-row"><div class="contact-lbl">Organizacija</div><div>Architectura Temporis Research Centre, Herceg Novi, Crna Gora</div></div>
+    <div class="contact-row"><div class="contact-lbl">O pilot-studiji</div><div><a href="kotor-pilot.html">kotor-pilot.html</a></div></div>
+  </div>
+</section>
+
+<section id="obuka">
+  <div class="section-label">Training video · video za obuku</div>
+  <h2>Video za obuku</h2>
+  <p>Video u tri dijela za istraživače na terenu: šta je hronitet i zašto se mjeri, kako se radi korak po korak i šta se dobija od podataka.</p>
+  <div class="card">
+    <h3>Video za obuku</h3>
+    <p id="vtxt">Link će biti objavljen ovdje.</p>
+    <a class="btn off" id="vbtn" href="#obuka">Gledaj video</a>
+  </div>
+</section>
+
+</div>
+
+<footer>Architectura Temporis Research Centre · Herceg Novi · Understanding before change</footer>
+
+<script>
+(function(){
+  // Set when the training video is published, e.g. 'https://youtu.be/...'
+  var TRAINING_VIDEO_URL = '';
+
+  var TERMS = [{"id": "chronity", "en": "Chronity", "me": "hronitet", "cat": "chronity", "d": "Proces u kojem materijalni objekat ili sredina nakupljaju nepovratne tragove vremena i čuvaju ih čitljivim. Primjeri: patina na kamenu, izlizane stepenice, slojevi maltera. Hronitet ima tri strane: <em>property</em>, <em>becoming</em> i <em>relation</em>.", "see": ["property", "becoming", "relation", "chronity-index"], "x": "hronitét trag vremena proces"}, {"id": "property", "en": "Property", "me": "svojstvo", "cat": "chronity", "d": "Prva strana hronitéta: vidljiv trag promjena (patina, istrošenost, slojevi). Indeks hronitéta mjeri upravo nju, i to njen nivo u trenutku mjerenja.", "see": ["chronity", "chronity-index"], "x": ""}, {"id": "becoming", "en": "Becoming", "me": "nastajanje", "cat": "chronity", "d": "Druga strana hronitéta: nakupljanje tragova u vremenu. Vidi se samo po ponovljenim mjerenjima, po promjeni indeksa između njih (vidi <em>ΔCI</em>).", "see": ["chronity", "baseline-delta"], "x": ""}, {"id": "relation", "en": "Relation", "me": "odnos", "cat": "chronity", "d": "Treća strana hronitéta: način na koji čovjek čita trag, i pamćenje koje je s tim povezano. Ona leži izvan formule indeksa i proučava se posebno.", "see": ["chronity", "csf"], "x": ""}, {"id": "chronity-index", "en": "Chronity Index (CI)", "me": "indeks hronitéta", "cat": "chronity", "d": "Broj od 0 do 1 koji pokazuje koliko su tragovi vremena izraženi i sačuvani na objektu u trenutku mjerenja. Sastoji se od tri dijela: PI, AD i II. Indeks ne mjeri „vrijednost“ i ne zamjenjuje sud o njoj.<div class='formula'>CI = (PI ÷ 25 × 0.40) + (AD × 0.35) + (II ÷ 100 × 0.25)</div>", "see": ["perception-index", "authenticity-density", "integrity-index", "ci-categories", "psm"], "x": "ci formula zbir"}, {"id": "perception-index", "en": "Perception Index (PI)", "me": "percepcija", "cat": "chronity", "d": "Prvi dio indeksa: kako se objekat čita čulima. Skala 0–25, težina 0.40. Sastavljen je od šest parametara: zvuk, patina (<em>PMI</em>), vizuelni kvalitet (<em>VQI</em>), svjetlost, taktilnost i miris. Patina se računa dvostruko, jer je glavni vremenski znak.", "see": ["pmi", "vqi", "chronity-index"], "x": "pi percepcija čula"}, {"id": "pmi", "en": "Patina Maturity Index (PMI)", "me": "zrelost patine", "cat": "chronity", "d": "Parametar percepcije koji ocjenjuje koliko je patina zrela. U zbiru <em>PI</em> ima dvostruku težinu. Ocjenjuje se 1–5 po opisanim nivoima.", "see": ["perception-index"], "x": ""}, {"id": "vqi", "en": "Visual Quality Index (VQI)", "me": "vizuelni kvalitet", "cat": "chronity", "d": "Parametar percepcije koji ocjenjuje vizuelni kvalitet objekta u okruženju (istorijska dubina, prostorna povezanost, vizuelno zagađenje). Ocjenjuje se po opisanim nivoima.", "see": ["perception-index"], "x": ""}, {"id": "authenticity-density", "en": "Authenticity Density (AD)", "me": "autentičnost", "cat": "chronity", "d": "Drugi dio indeksa: udio nepromijenjenog izvornog materijala na vidljivim površinama. Skala 0–1, težina 0.35. Ne ocjenjuje stanje patine, to radi <em>PMI</em>. Materijali se razvrstavaju u četiri tipa (A–D).", "see": ["material-types", "chronity-index"], "x": "ad udio izvornog materijala"}, {"id": "material-types", "en": "Material types A–D", "me": "tipovi materijala A–D", "cat": "chronity", "d": "<strong>A</strong>: prirodni materijali koji stare dostojanstveno (kamen s patinom, staro drvo, terakota). <strong>B</strong>: kompatibilni materijali s umjerenim vremenskim potencijalom. <strong>C</strong>: neutralni noviji materijali. <strong>D</strong>: materijali koji ne stare dostojanstveno (plastika, aluminijum, kompozitni paneli, neistrošeno staklo). A i B podižu AD, C i D ga spuštaju.", "see": ["authenticity-density"], "x": "tip a b c d plastika aluminijum"}, {"id": "integrity-index", "en": "Integrity Index (II)", "me": "cjelovitost", "cat": "chronity", "d": "Treći dio indeksa: očuvanost izvorne strukture samog objekta i mogućnost da se ona obnovi poslije kasnijih intervencija. Skala 0–100, težina 0.25.", "see": ["chronity-index"], "x": "ii cjelovitost integritet"}, {"id": "ci-categories", "en": "Index categories", "me": "kategorije indeksa", "cat": "chronity", "d": "Skala se dijeli na pet kategorija: <strong>Minimal</strong> (0–0.30), <strong>Low</strong> (0.30–0.50), <strong>Moderate</strong> (0.50–0.70), <strong>High</strong> (0.70–0.85), <strong>Deep</strong> (0.85–1.00). Kategorija se određuje prema samom indeksu, prije množitelja zaštitnog statusa.", "see": ["chronity-index", "psm"], "x": "minimalni nizak umjeren visok duboki"}, {"id": "psm", "en": "Protection Status Multiplier (PSM)", "me": "množitelj zaštitnog statusa", "cat": "chronity", "d": "Faktor kojim se množi indeks objekta prema zaštitnom statusu: <strong>1.0</strong> lokalni značaj, <strong>1.2</strong> nacionalni registar, <strong>1.5</strong> objekti UNESCO-a.", "see": ["ci-categories", "chronity-index"], "x": "zaštitni status unesco psm"}, {"id": "baseline-delta", "en": "Baseline and ΔCI", "me": "polazno mjerenje i ΔCI", "cat": "chronity", "d": "Prvo mjerenje objekta je polazna tačka (<em>baseline</em>). Indeksi se porede samo unutar istog okvira mjerenja. Promjena indeksa između dva mjerenja zove se ΔCI i pokazuje proces koji je u međuvremenu prošao.", "see": ["becoming", "chronity-index"], "x": "delta ponovljeno mjerenje"}, {"id": "chrono-passport", "en": "Chrono-passport", "me": "hróno-pasoš", "cat": "chronity", "d": "Pasoš objekta koji, pored zamisli i vremena, sadrži izmjereni hronitet: indeks, fotografije i istoriju mjerenja. Platforma ga ažurira poslije svakog mjerenja. Odluka o popravci tako se može uporediti s dokumentom, a pad indeksa poslije greške postaje provjerljiva činjenica.", "see": ["building-passport", "acap"], "x": "hrono pasoš pasoš objekta"}, {"id": "sensitivity-analysis", "en": "Sensitivity analysis", "me": "analiza osjetljivosti", "cat": "chronity", "d": "Provjera koliko se rezultat mijenja kada se promijene težine i vrijednosti ocjena. Težine indeksa zadate su ekspertski i sada se provjeravaju na podacima istraživanja.", "see": ["chronity-index"], "x": ""}, {"id": "tia", "en": "Temporal & Interventional Impact Assessment (TIA)", "me": "procjena vremenskog uticaja intervencija", "cat": "impact", "d": "Isti princip kao procjena uticaja na životnu sredinu, primijenjen na vrijeme: prije intervencije izračuna se kako će se promijeniti indeks objekta i zone. Broj ne zabranjuje intervenciju, on pokazuje koji način čuva vrijednost. Sastoji se od kataloga intervencija, proračuna prije i poslije, praga dopustivosti, zbirnog računa i indeksa uklapanja.", "see": ["intervention-catalogue", "before-after", "threshold", "cumulative", "pfi"], "x": "tia procjena uticaja intervencija"}, {"id": "intervention-catalogue", "en": "Catalogue of interventions", "me": "katalog intervencija", "cat": "impact", "d": "Dvadeset pet vrsta radova, od manjih popravki do velikih pregradnji. Za svaku se zna kako obično mijenja indeks.", "see": ["tia", "simulator"], "x": ""}, {"id": "before-after", "en": "Calculation before and after", "me": "proračun prije i poslije", "cat": "impact", "d": "Platforma računa indeks objekta i cijele zone prije intervencije i poslije nje i pokazuje razliku.", "see": ["tia", "simulator"], "x": ""}, {"id": "threshold", "en": "Threshold of admissibility", "me": "prag dopustivosti", "cat": "impact", "d": "Minimalni dopušteni nivo indeksa koji se zadaje za zonu. Projekat poslije kojeg indeks padne ispod praga preispituje se. Kako tačno zadavati pragove, još se pojašnjava.", "see": ["tia", "cumulative"], "x": "prag dopušteni nivo"}, {"id": "cumulative", "en": "Cumulative assessment", "me": "zbirni račun (kumulativni uticaj)", "cat": "impact", "d": "Sve intervencije u zoni računaju se zajedno, a ukupan rezultat ne zavisi od redoslijeda kojim su projekti podneseni. To je odgovor na zahtjev Komiteta svjetske baštine da se procijeni kumulativni uticaj.", "see": ["tia", "wh-committee"], "x": "kumulativni uticaj zbirni"}, {"id": "pfi", "en": "Placement Fit Index (PFI)", "me": "indeks uklapanja", "cat": "impact", "d": "Peti dio procjene uticaja: pokazuje koliko se nova zgrada uklapa u postojeću izgradnju. Zasad je u razradi, kao i dio pravila procjene (na primjer skala konačne odluke).", "see": ["tia"], "x": "pfi uklapanje nova zgrada"}, {"id": "illustrative", "en": "Illustrative numbers", "me": "uslovni brojevi", "cat": "impact", "d": "Brojke u primjerima (na primjer indeks 0.72 i prag 0.70 u primjeru s prozorima) uzete su uslovno, radi objašnjenja principa. To nisu rezultati mjerenja.", "see": ["tia"], "x": "uslovni primjer prozori"}, {"id": "wh-committee", "en": "World Heritage Committee", "me": "Komitet svjetske baštine", "cat": "impact", "d": "Tijelo UNESCO-a koje je za Kotor tražilo procjenu uticaja svih projekata zajedno. U julu 2026. zatražilo je sveobuhvatnu studiju zaštite baštine, procedure procjene uticaja i procjenu kumulativnog uticaja. Izvještaj Crna Gora treba da dostavi do 1. februara 2027.", "see": ["cumulative"], "x": "unesco komitet kotor"}, {"id": "csf", "en": "Cultural Sensitivity Field (CSF)", "me": "polje kulturne osjetljivosti (osjetljivost mjesta)", "cat": "setting", "d": "Drugi instrument, pored indeksa: opisuje zgradu u njenom okruženju (crkva se čita zajedno s tvrđavom na padini, pogledom s vode i susjednim kućama). Rad je u toku: pravila modela su formulisana, šema podataka i probni proračuni na uslovnim podacima su gotovi, a potvrđenih podataka i terenskog obrasca zasad nema. U sadašnju formulu indeksa osjetljivost mjesta ne ulazi.", "see": ["nodes-edges", "four-flows", "setting", "relation"], "x": "csf osjetljivost mjesta okruženje"}, {"id": "nodes-edges", "en": "Nodes and edges", "me": "čvorovi i ivice", "cat": "setting", "d": "U modelu osjetljivosti objekti su čvorovi, a veze među njima ivice. Uticaj na susjeda slabi s rastojanjem; kako tačno to računati jedno je od glavnih pitanja na kojem se radi.", "see": ["csf", "four-flows", "link-chronity"], "x": ""}, {"id": "four-flows", "en": "Four flows", "me": "četiri toka", "cat": "setting", "d": "Veze među objektima sabrane su u četiri toka: odbrambena mreža, sakralna topografija, pogled s vode i slojevi epoha koje vidimo zajedno.", "see": ["csf", "nodes-edges"], "x": ""}, {"id": "link-chronity", "en": "Link chronity", "me": "hronitet veze", "cat": "setting", "d": "Hronitet veze jednak je proizvodu dvije ocjene: <em>historical support</em> × <em>current integrity</em>. Vrijednosti ocjena su radne i provjeravaju se analizom osjetljivosti.", "see": ["historical-support", "current-integrity"], "x": ""}, {"id": "historical-support", "en": "Historical support", "me": "potvrđenost", "cat": "setting", "d": "Ocjena da li je veza potvrđena istorijskim izvorima. Vrijednosti: 1, 0.5 ili 0.15. Vrijednost 0.15 znači samo to da podataka nema.", "see": ["link-chronity"], "x": ""}, {"id": "current-integrity", "en": "Current integrity", "me": "sačuvanost", "cat": "setting", "d": "Ocjena da li je veza danas sačuvana. Vrijednosti: 1, 0.5 ili 0.", "see": ["link-chronity"], "x": ""}, {"id": "setting", "en": "Setting", "me": "okruženje (séting)", "cat": "setting", "d": "Pojam Međunarodnog savjeta za spomenike i lokalitete (ICOMOS): okruženje objekta. Prihvaćeno je pravilo da se šteta nanesena vezi u okruženju uzima u obzir pri procjeni projekta; kako će se ono ugraditi u skalu odluka, još se određuje.", "see": ["csf"], "x": "icomos okruženje setting"}, {"id": "dobrota", "en": "Dobrota pilot", "me": "pilot-zona u Dobroti", "cat": "field", "d": "Zona u kojoj se sprovodi pilot-studija: Dobrota, dio Kotora u okviru UNESCO-ove baštine. Terenska mjerenja traju u novembru i decembru 2026. Svaki objekat mjere tri istraživača nezavisno.", "see": ["zone", "independent", "wh-committee"], "x": "dobrota kotor boka pilot studija"}, {"id": "zone", "en": "Zone", "me": "zona", "cat": "field", "d": "Dio prostora koji se mjeri kao cjelina, na primjer zona u Dobroti. Kad su izmjereni svi objekti zone, zona dobija mapu hronitéta. U zoni nisu samo spomenici nego i sasvim obične kuće, jer se sredina upravo od njih sastoji.", "see": ["zone-map", "sample"], "x": ""}, {"id": "zone-map", "en": "Zone map", "me": "mapa zone (mapa hronitéta)", "cat": "field", "d": "Prikaz indeksa u zoni bojom po spektru od crvene do ljubičaste (0.00–1.50). Uz nju ide profil duž rute, na kojem se vidi kako se hronitet mijenja od kuće do kuće.", "see": ["zone", "acap"], "x": "spektar karta mapa boja profil rute"}, {"id": "dominant", "en": "Dominant", "me": "dominanta", "cat": "field", "d": "Neosporan istorijski objekat (crkva, tvrđava, palata) koji se čita kao organizujući element prostora oko sebe. Dominante se mjere u svakom slučaju.", "see": ["sample"], "x": ""}, {"id": "sample", "en": "Sample", "me": "uzorak", "cat": "field", "d": "Nemoguće je izmjeriti sve zgrade zone, pa se radi s uzorkom koji se bira prije mjerenja, a ne poslije. Prvo se nalaze dominante, zatim se proučava sastav izgradnje po tipovima, i iz svakog tipa uzimaju se najkarakterističniji objekti. Vrijednosti indeksa ne utiču na izbor; njihov raspon koristi se tek poslije, da pokaže koliko je procjena za zonu pouzdana.", "see": ["dominant", "building-types"], "x": "uzorak izbor objekata"}, {"id": "building-types", "en": "Building types", "me": "tipovi izgradnje", "cat": "field", "d": "Sastav izgradnje po vrstama: stare kamene kuće, predratne zgrade, period socijalističke Jugoslavije, savremene zgrade. Obična izgradnja je važna jer upravo ona stvara sredinu.", "see": ["sample"], "x": ""}, {"id": "object-number", "en": "Object number", "me": "broj objekta", "cat": "field", "d": "Svaki izabrani objekat dobija broj vezan za fotografiju i lokaciju, da istraživač, operater drona i koordinator imaju na umu istu zgradu.", "see": ["field-form"], "x": ""}, {"id": "field-form", "en": "Field form", "me": "terenski obrazac", "cat": "field", "d": "Jedinstveni obrazac po kojem se mjeri svaki objekat: ocjene po skalama, fotografije i koordinate. Popunjava se na telefonu; platforma po koordinatama sama određuje kojoj zoni i kojem dijelu zone objekat pripada.", "see": ["acap", "access-level"], "x": "obrazac telefon"}, {"id": "access-level", "en": "Access level (A, B, C)", "me": "nivo pristupa (A, B, C)", "cat": "field", "d": "Pristup zgradama je različit, pa se njegov nivo bilježi jednim slovom. <strong>A</strong>: istraživač može prići sasvim blizu ili ući uz saglasnost vlasnika. <strong>B</strong>: objekat se vidi s ulice ili s obale. <strong>C</strong>: postoje samo udaljeni i arhivski podaci. Slovo stoji pored indeksa i pošteno pokazuje koliko se mjerenju može vjerovati.", "see": ["field-form", "drones"], "x": "pristup slovo a b c"}, {"id": "independent", "en": "Independent measurement", "me": "nezavisno mjerenje", "cat": "field", "d": "Svaki objekat u pilot-zoni mjere tri istraživača potpuno nezavisno, bez dogovaranja na licu mjesta. Platforma za svaki parametar računa prosjek. Ako se tri nezavisna pogleda poklapaju, rezultatu se može vjerovati, a neslaganje je takođe važna informacija, a ne greška koju treba sakriti.", "see": ["field-form"], "x": "tri istraživača prosjek"}, {"id": "acap", "en": "ACAP", "me": "platforma ACAP", "cat": "field", "d": "Platforma na kojoj se računa indeks: prima podatke s terena, određuje zonu objekta, računa indeks po formuli, primjenjuje množitelj zaštitnog statusa i čuva rezultat u pasošu objekta. Daje tri vrste rezultata: pasoš svakog objekta, mapu zone i simulator intervencija.", "see": ["chrono-passport", "zone-map", "simulator"], "x": "platforma kalkulator"}, {"id": "simulator", "en": "Intervention simulator", "me": "simulator intervencija", "cat": "field", "d": "Alat na platformi: unosi se tip intervencije, a platforma preračunava indekse prije i poslije i pokazuje promjenu za objekat i za cijelu zonu.", "see": ["acap", "tia"], "x": ""}, {"id": "trust-levels", "en": "Trust levels", "me": "nivoi povjerenja", "cat": "field", "d": "Svaki zapis dobija oznaku: <strong>provjereno na terenu</strong> (verified in the field), <strong>predloženo od programa</strong> (proposed by the program) ili <strong>potvrđeno od eksperta</strong> (confirmed by an expert). Cilj je brz obuhvat zone bez gubitka strogosti.", "see": ["ai-preassessment", "drones"], "x": ""}, {"id": "ai-preassessment", "en": "AI pre-assessment", "me": "vještačka inteligencija pri procjeni", "cat": "field", "d": "Provjeravamo može li vještačka inteligencija unaprijed procjenjivati dio pokazatelja prema fotografijama. Na objektima sa poznatom ocjenom rezultat je bio blizak, ali zasad je to provjera, a ne zamjena istraživača.", "see": ["trust-levels"], "x": "ai vještačka inteligencija fotografije"}, {"id": "drones", "en": "Drones and photogrammetry", "me": "dronovi i fotogrametrija", "cat": "field", "d": "Snimanje dronom daje podatke o objektima do kojih se ne može prići sa zemlje. Sve snimljeno stiže na platformu. Studenti ne upravljaju dronom.", "see": ["access-level", "trust-levels"], "x": "dron snimanje"}, {"id": "temporal-gis", "en": "Temporal GIS", "me": "vremenski GIS", "cat": "field", "d": "Plan: vremenski geografski informacioni sistem koji pokazuje kako se indeks mijenja između mjerenja.", "see": ["becoming", "baseline-delta"], "x": ""}, {"id": "model-3d", "en": "3D model of the protected zone", "me": "trodimenzionalni model zaštićene zone", "cat": "field", "d": "Najambiciozniji plan: digitalni model zaštićene zone Bokokotorskog zaliva u kojem slojevi hronitéta leže na modelima zgrada. Predviđena intervencija može se prvo „izgraditi“ u modelu, uz poređenje nekoliko scenarija. Takvog modela zasad nema; potrebni su podaci, partneri i vrijeme.", "see": ["temporal-gis", "tia"], "x": "3d model boka"}, {"id": "architectura-temporis", "en": "Architectura Temporis", "me": "arhitektura vremena", "cat": "method", "d": "Cijela metodika: arhitektura povezana kroz vrijeme. Zgrada je karika u vremenskom lancu mjesta, a vrijeme je projektantski materijal, ravnopravan s prostorom i oblikom. Tri pravca: <em>Project</em>, <em>Urbanism</em> i <em>Chronity</em>. Moto: „Razumijevanje prije promjene“.", "see": ["project", "urbanism", "chronity"], "x": "metodika atrc"}, {"id": "project", "en": "Project", "me": "projekat", "cat": "method", "d": "Prvi pravac. Pet faza u spirali, jer se na ranija pitanja vraća s novim podacima: <em>Archeology of Place</em>, <em>Patina Prediction</em>, <em>Scenario Design</em>, <em>Managed Evolution</em>, <em>Threshold Architecture</em>. Prve dvije faze su analitičke (šta ovdje postoji i kako će to stariti), ostale sastavljaju projektno rješenje.", "see": ["archeology-of-place", "building-passport"], "x": ""}, {"id": "archeology-of-place", "en": "Archeology of Place", "me": "arheologija mjesta", "cat": "method", "d": "Prva faza pravca <em>Project</em>. Počinje metodom <em>epoché</em>, a zapažanja se bilježe u matricu konteksta.", "see": ["epoche", "context-matrix"], "x": ""}, {"id": "epoche", "en": "Epoché", "me": "epohé", "cat": "method", "d": "Disciplina u kojoj istraživač na samom mjestu, makar nakratko, odlaže stručne sudove, klišee i gotove ocjene i jednostavno gleda šta tu zaista postoji. Cilj je otkriti suštinu mjesta, ono što ga čini baš tim mjestom.", "see": ["archeology-of-place"], "x": "epohe fenomenologija"}, {"id": "context-matrix", "en": "Context Matrix", "me": "matrica konteksta", "cat": "method", "d": "Spiralni model analize mjesta. Ide se od središta prema periferiji kroz šest slojeva: prirodni, istorijski, društveni, materijalni, perceptivni i vremenski.", "see": ["resonance-node"], "x": ""}, {"id": "resonance-node", "en": "Resonance node", "me": "čvor rezonancije", "cat": "method", "d": "Tačka u kojoj se sijeku više od tri sloja s intenzitetom većim od tri. Čvorovi rezonancije postaju generatori projekta: projekat izrasta iz mjesta, a ne nameće mu se spolja.", "see": ["context-matrix"], "x": ""}, {"id": "building-passport", "en": "Building passport", "me": "pasoš zgrade", "cat": "method", "d": "Dokument koji arhitekta izrađuje uz projektnu dokumentaciju i predaje vlasniku zajedno s ključevima. Za razliku od tehničkog pasoša (ono što postoji), opisuje ono što će biti. Šest dijelova: identifikacija, materijali, životni ciklus, ekonomija (u razradi), transformacije i dnevnik. Pasoš je živ i ažurira se poslije svakog značajnog događaja. Intervencija dopuštena u pasošu ostaje dio zamisli, a samovoljna razara tu zamisao. Stalni broj pasoša šifrira državu, region, grad, zonu i objekat.", "see": ["chrono-passport", "project"], "x": "pasoš zgrade biografija zgrade"}, {"id": "honest-seam", "en": "Honest seam", "me": "pošten šav", "cat": "method", "d": "Susret novog i starog bez oponašanja istorije i bez skrivanja novog: između njih ostavlja se sjenovita fuga od pedeset milimetara u kojoj se vidi gdje se završava jedna epoha i počinje druga.", "see": ["seven-questions"], "x": "fuga novo staro"}, {"id": "urbanism", "en": "Architectura Temporis Urbanism (ATU)", "me": "Arhitektura vremena: urbanizam", "cat": "method", "d": "Drugi pravac. Mjesto se sastoji od pejzaža, istorije, pamćenja i savremenog života, a projektuju se sva četiri odjednom. Grad se vidi kao kontinuitet vremena. Rad ide u šest etapa: čitanje teritorije, prostorne konstante, prvo javni prostori pa zgrade, lokalni jezik (principi, a ne forme), ljudska razmjera i projektovanje pamćenja unaprijed. Oslanja se na četrnaest principa manifesta.", "see": ["architectura-temporis", "seven-questions"], "x": "atu urbanizam grad kontinuitet"}, {"id": "seven-questions", "en": "Seven questions", "me": "sedam pitanja", "cat": "method", "d": "Provjera uklapanja novog u sredinu: silueta i pogledi; zrno izgradnje; vrijeme materijala; prag i tlo; glavno ostaje glavno; doživljaj puta; poštenje (novo se ne pretvara da je staro).", "see": ["honest-seam", "pfi"], "x": ""}];
+  var CATS = [["chronity", "Chronity"], ["impact", "Impact assessment"], ["setting", "Setting sensitivity"], ["field", "Fieldwork & platform"], ["method", "Methodology"]];
+  var byId = {}; TERMS.forEach(function(t){ byId[t.id]=t; });
+  var catName = {}; CATS.forEach(function(c){ catName[c[0]]=c[1]; });
+
+  function norm(s){
+    return (s||'').toLowerCase().replace(/đ/g,'dj').normalize('NFD').replace(/[̀-ͯ]/g,'')
+      .replace(/[^a-z0-9α-ωδ+ ]/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function strip(html){ return html.replace(/<[^>]+>/g,' '); }
+  TERMS.forEach(function(t){
+    t.hay = norm([t.en,t.me,strip(t.d),t.x].join(' '));
+    t.head = norm([t.en,t.me,t.x].join(' '));
+  });
+  function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+
+  var list = document.getElementById('list'), q = document.getElementById('q'),
+      count = document.getElementById('count'), empty = document.getElementById('empty'),
+      clearBtn = document.getElementById('clear'), chipsEl = document.getElementById('chips');
+  var activeCat = 'all';
+
+  // chips
+  [['all','Sve teme']].concat(CATS).forEach(function(c){
+    var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=c[1];
+    b.setAttribute('aria-pressed', c[0]==='all'?'true':'false'); b.dataset.cat=c[0];
+    b.addEventListener('click',function(){ activeCat=c[0];
+      Array.prototype.forEach.call(chipsEl.children,function(x){ x.setAttribute('aria-pressed', x.dataset.cat===activeCat?'true':'false'); });
+      render(); });
+    chipsEl.appendChild(b);
+  });
+
+  var catMe = {chronity:'Hronitet',impact:'Procjena uticaja',setting:'Osjetljivost mjesta',field:'Teren i platforma',method:'Metodika'};
+  var catKeys = ['chronity','impact','setting','field','method'];
+
+  function highlight(text, words){
+    // highlight on the plain text version only (term + Montenegrin name)
+    if(!words.length) return esc(text);
+    var n = norm(text), out='', i=0;
+    // map normalized positions back by walking the original characters
+    var src = text, map=[], buf='';
+    for(var k=0;k<src.length;k++){
+      var ch = src[k].toLowerCase().replace(/đ/,'dj').normalize('NFD').replace(/[̀-ͯ]/g,'');
+      for(var m=0;m<ch.length;m++){ buf+=ch[m]; map.push(k); }
+    }
+    var ranges=[];
+    words.forEach(function(w){ var p=0; while((p=buf.indexOf(w,p))>-1){ ranges.push([map[p], map[p+w.length-1]+1]); p+=w.length; } });
+    if(!ranges.length) return esc(text);
+    ranges.sort(function(a,b){return a[0]-b[0];});
+    var merged=[ranges[0]]; for(var r=1;r<ranges.length;r++){ var L=merged[merged.length-1]; if(ranges[r][0]<=L[1]) L[1]=Math.max(L[1],ranges[r][1]); else merged.push(ranges[r]); }
+    var res='', pos=0; merged.forEach(function(rg){ res+=esc(text.slice(pos,rg[0]))+'<mark>'+esc(text.slice(rg[0],rg[1]))+'</mark>'; pos=rg[1]; });
+    return res+esc(text.slice(pos));
+  }
+
+  function render(){
+    var raw=q.value, words=norm(raw).split(' ').filter(Boolean);
+    clearBtn.classList.toggle('on', raw.length>0);
+    var hits = TERMS.filter(function(t){
+      if(activeCat!=='all' && t.cat!==activeCat) return false;
+      return words.every(function(w){ return t.hay.indexOf(w)>-1; });
+    });
+    if(words.length){ // headline matches first
+      hits.sort(function(a,b){
+        var sa=words.every(function(w){return a.head.indexOf(w)>-1;})?0:1, sb=words.every(function(w){return b.head.indexOf(w)>-1;})?0:1;
+        return sa-sb;
+      });
+    }
+    var html='', lastCat='';
+    var ordered = words.length ? hits : catKeys.reduce(function(acc,k){ return acc.concat(hits.filter(function(t){return t.cat===k;})); },[]);
+    ordered.forEach(function(t){
+      if(!words.length && t.cat!==lastCat){ html+='<div class="cat-h">'+catMe[t.cat]+' · '+catName[t.cat]+'</div>'; lastCat=t.cat; }
+      var see=t.see.map(function(s){ return byId[s]?'<a href="#t-'+s+'" data-go="'+s+'">'+esc(byId[s].en.replace(/ \(.*\)$/,''))+'</a>':''; }).join('');
+      html+='<article class="term" id="t-'+t.id+'"><h3>'+highlight(t.en,words)+'</h3><div class="me">'+highlight(t.me,words)+'</div><div class="def">'+t.d+'</div>'+
+            (see?'<div class="see">Vidi i: '+see+'</div>':'')+'</article>';
+    });
+    list.innerHTML=html;
+    empty.classList.toggle('on', hits.length===0);
+    count.textContent = hits.length===TERMS.length ? 'Svih pojmova: '+TERMS.length : 'Prikazano '+hits.length+' od '+TERMS.length;
+  }
+  q.addEventListener('input',render);
+  clearBtn.addEventListener('click',function(){ q.value=''; render(); q.focus(); });
+
+  function go(id){
+    var el=document.getElementById('t-'+id);
+    if(!el){ q.value=''; activeCat='all'; Array.prototype.forEach.call(chipsEl.children,function(x){x.setAttribute('aria-pressed',x.dataset.cat==='all'?'true':'false');}); render(); el=document.getElementById('t-'+id); }
+    if(el){ el.scrollIntoView({block:'start'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  }
+  list.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[data-go]'); if(!a) return;
+    e.preventDefault(); history.replaceState(null,'','#t-'+a.dataset.go); go(a.dataset.go);
+  });
+
+  render();
+  var h=location.hash; if(h.indexOf('#t-')===0) setTimeout(function(){ go(h.slice(3)); },50);
+  var qs=new URLSearchParams(location.search).get('q'); if(qs){ q.value=qs; render(); }
+
+  if(TRAINING_VIDEO_URL){
+    var b=document.getElementById('vbtn'); b.href=TRAINING_VIDEO_URL; b.classList.remove('off'); b.target='_blank'; b.rel='noopener';
+    document.getElementById('vtxt').textContent='Pogledajte video prije izlaska na teren.';
+  }
+})();
+</script>
+</body>
+</html>
