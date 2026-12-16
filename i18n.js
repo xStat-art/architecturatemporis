@@ -275,98 +275,201 @@ const TRANSLATIONS = {
   // deliberately stay English, same as the ring/bar chart's own category
   // labels elsewhere on the site — they're data-classification terms, not
   // instructional prose.
-  'field.subtitle':        { en: 'CI Field Data Collection', sr: 'Prikupljanje terenskih CI podataka' },
-  'field.gpsLabel':         { en: 'GPS Coordinates', sr: 'GPS koordinate' },
-  'field.zoneLabel':        { en: 'Zone', sr: 'Zona' },
-  'field.btnCreateZone':    { en: '+ Create new zone here', sr: '+ Napravi novu zonu ovde' },
-  'field.btnLaunch':        { en: '→ Open Field Form', sr: '→ Otvori terenski formular' },
-  'field.formFallbackLink': { en: '↗ Trouble loading? Open form in new tab instead', sr: '↗ Problem sa učitavanjem? Otvori formular u novoj kartici' },
-  'field.btnGetGps':        { en: '↻ Get GPS', sr: '↻ Preuzmi GPS' },
-  'field.btnCopy':          { en: '⎘ Copy', sr: '⎘ Kopiraj' },
-  'field.btnCheckStatus':   { en: '✓ Check my last submission', sr: '✓ Proveri moju poslednju prijavu' },
-  'field.viewCiMap':        { en: '↗ View CI Map', sr: '↗ Pogledaj CI mapu' },
-  'field.scaleTitle':       { en: 'CI Scale', sr: 'CI skala' },
-  'field.footer':           { en: 'Understanding before change · ATRC 2026', sr: 'Razumevanje pre promene · ATRC 2026' },
+  'field.subtitle':        { en: 'CI Field Data Collection', sr: 'Prikupljanje terenskih CI podataka', ru: "Полевой сбор данных CI" },
+
+  'field.gpsLabel':         { en: 'GPS Coordinates', sr: 'GPS koordinate', ru: "Координаты GPS" },
+
+  'field.zoneLabel':        { en: 'Zone', sr: 'Zona', ru: "Зона" },
+
+  'field.btnCreateZone':    { en: '+ Create new zone here', sr: '+ Napravi novu zonu ovde', ru: "+ Создать новую зону здесь" },
+
+  'field.btnLaunch':        { en: '→ Open Field Form', sr: '→ Otvori terenski formular', ru: "→ Открыть полевую форму" },
+
+  'field.pageHeading':      { en: 'Field Measurement · CI & GPS', sr: 'Terensko merenje · CI i GPS', ru: "Полевое измерение · CI и GPS" },
+
+  'field.pageLead':         { en: "Read the form below first. At the building, press Lock object coordinates to get GPS and open the form for entry.", sr: "Prvo pregledaj formular ispod. Kod objekta pritisni Zabilježi koordinate objekta da dobiješ GPS i otvoriš formular za unos.", ru: "Сначала ознакомься с формой ниже. У здания нажми «Зафиксировать координаты объекта», чтобы получить GPS и открыть форму для ввода." },
+
+  'field.btnStart':         { en: "Lock object coordinates", sr: "Zabilježi koordinate objekta", ru: "Зафиксировать координаты объекта" },
+
+  'field.btnRefix':         { en: "Lock again", sr: "Zabilježi ponovo", ru: "Зафиксировать заново" },
+
+  'field.status.standby':   { en: "Ready · Press Lock object coordinates at the building", sr: "Spremno · Pritisni Zabilježi koordinate objekta kod zgrade", ru: "Готово · Нажми «Зафиксировать координаты объекта» у здания" },
+
+  'field.gps.standby':      { en: "Coordinates not requested yet", sr: "Koordinate još nijesu zatražene", ru: "Координаты ещё не запрошены" },
+
+  'field.object.standby':   { en: "Will be detected after locking coordinates", sr: "Biće određeno nakon bilježenja koordinata", ru: "Определится после фиксации координат" },
+
+  'field.form.langLabel':   { en: "Language", sr: "Jezik", ru: "Язык страницы и формы" },
+
+  'field.form.previewWarn': { en: "Form preview. Enter data after you lock the object coordinates.", sr: "Pregled formulara. Unesi podatke nakon što zabilježiš koordinate objekta.", ru: "Форма для ознакомления. Данные вводи после того, как ты зафиксировал координаты объекта." },
+
+  'field.form.activeNotice':{ en: "GPS coordinates locked — ready to fill out the form.", sr: "GPS koordinate su zabilježene — formular je spreman za unos.", ru: "Координаты GPS зафиксированы — можно заполнять форму." },
+
+  'field.form.langSwitchConfirm': { en: "Form answers will be reset; GPS coordinates will be preserved. Switch language?", sr: "Odgovori u formularu će biti resetovani; GPS koordinate ostaju sačuvane. Promijeniti jezik?", ru: "Ответы в форме будут сброшены; координаты GPS сохранятся. Переключить язык?" },
+
+  'field.formFallbackLink': { en: '↗ Trouble loading? Open form in new tab instead', sr: '↗ Problem sa učitavanjem? Otvori formular u novoj kartici', ru: "↗ Не загружается? Открой форму в новой вкладке" },
+
+  'field.btnGetGps':        { en: '↻ Get GPS', sr: '↻ Preuzmi GPS', ru: "↻ Получить GPS" },
+
+  'field.btnCopy':          { en: '⎘ Copy', sr: '⎘ Kopiraj', ru: "⎘ Копировать" },
+
+  'field.btnCheckStatus':   { en: '✓ Check my last submission', sr: '✓ Proveri moju poslednju prijavu', ru: "✓ Проверить последнюю отправку" },
+
+  'field.viewCiMap':        { en: '↗ View CI Map', sr: '↗ Pogledaj CI mapu', ru: "↗ Открыть карту CI" },
+
+  'field.scaleTitle':       { en: 'CI Scale', sr: 'CI skala', ru: "Шкала CI" },
+
+  'field.footer':           { en: 'Understanding before change · ATRC 2026', sr: 'Razumevanje pre promene · ATRC 2026', ru: "Понимание перед изменением · ATRC 2026" },
+
 
   // ── field.html: dynamic status/error text, called via t(key, vars) from
   // the page's own JS rather than applied automatically to static markup —
   // these change too often (on every GPS fix) to live as data-i18n
   // elements. {placeholders} are substituted at call time; coordinates,
   // zone IDs, and CI numbers inside them stay as raw data either way. ──
-  'field.status.tapToStart':   { en: 'Tap to get location', sr: 'Dodirnite za lokaciju' },
-  'field.status.gpsNotSupported': { en: 'GPS not supported', sr: 'GPS nije podržan' },
-  'field.status.detecting':    { en: 'Detecting location…', sr: 'Određivanje lokacije…' },
-  'field.status.good':         { en: 'Good · ±{acc} m', sr: 'Dobro · ±{acc} m' },
-  'field.status.improving':    { en: 'Improving… ±{acc} m', sr: 'Poboljšava se… ±{acc} m' },
-  'field.status.searching':    { en: 'Searching… ±{acc} m', sr: 'Traženje… ±{acc} m' },
-  'field.status.error':        { en: 'Error', sr: 'Greška' },
+  'field.status.tapToStart':   { en: 'Tap to get location', sr: 'Dodirnite za lokaciju', ru: "Нажми для определения координат" },
 
-  'field.gps.searching':       { en: 'Searching…', sr: 'Traženje…' },
-  'field.gps.accuracy':        { en: 'Accuracy: ±{acc} m', sr: 'Tačnost: ±{acc} m' },
-  'field.gps.errNotSupported': { en: 'Geolocation not supported by this browser.', sr: 'Ovaj pregledač ne podržava geolokaciju.' },
-  'field.gps.errPermission':   { en: 'Permission denied — allow location in browser', sr: 'Pristup odbijen — dozvolite lokaciju u pregledaču' },
-  'field.gps.errUnavailable':  { en: 'Position unavailable — go outside', sr: 'Pozicija nedostupna — izađite napolje' },
-  'field.gps.errTimeout':      { en: 'Timeout — tap Get GPS again', sr: 'Isteklo vreme — ponovo dodirnite Preuzmi GPS' },
-  'field.gps.errGeneric':      { en: 'Location error', sr: 'Greška lokacije' },
+  'field.status.gpsNotSupported': { en: 'GPS not supported', sr: 'GPS nije podržan', ru: "GPS не поддерживается" },
 
-  'field.zone.loading':        { en: 'Loading zones…', sr: 'Učitavanje zona…' },
-  'field.zone.waitingGps':     { en: 'Waiting for GPS…', sr: 'Čekanje GPS-a…' },
-  'field.zone.detected':       { en: '{zoneId} ✓', sr: '{zoneId} ✓' },
-  'field.zone.manual':         { en: '{zoneId} (manual)', sr: '{zoneId} (ručno)' },
-  'field.zone.outside':        { en: 'Outside known zones — pick manually below, or create a new zone', sr: 'Van poznatih zona — izaberite ručno ispod, ili napravite novu zonu' },
-  'field.zone.selectManually': { en: '— select zone manually —', sr: '— izaberite zonu ručno —' },
-  'field.zone.refreshing':     { en: 'Refreshing zone list…', sr: 'Osvežavanje liste zona…' },
+  'field.status.detecting':    { en: 'Detecting location…', sr: 'Određivanje lokacije…', ru: "Определение координат…" },
 
-  'field.objectLabel':             { en: 'Object', sr: 'Objekat' },
-  'field.object.loading':          { en: 'Loading registry…', sr: 'Učitavanje registra…' },
-  'field.object.repeat':           { en: 'Repeat audit: {name}', sr: 'Ponovljeno merenje: {name}' },
-  'field.object.repeatDetail':     { en: '{cpId} · {dist} m from passport anchor. This measurement will be added to the existing passport.', sr: '{cpId} · {dist} m od sidrene tačke pasoša. Ovo merenje biće dodato postojećem pasošu.' },
-  'field.object.zoneFromPassport': { en: 'Zone taken from the passport: {zoneId}.', sr: 'Zona preuzeta iz pasoša: {zoneId}.' },
-  'field.object.new':              { en: 'New object', sr: 'Novi objekat' },
-  'field.object.newNearby':        { en: 'New object (a passport is nearby)', sr: 'Novi objekat (pasoš je u blizini)' },
-  'field.object.nearbyDetail':     { en: '{name} is {dist} m away. If this is the same building, stand within {radius} m of where it was first measured, otherwise a duplicate passport will be created.', sr: '{name} je udaljen {dist} m. Ako je to isti objekat, stanite na manje od {radius} m od mesta prvog merenja, inače će biti napravljen dupli pasoš.' },
-  'field.light.toggle':     { en: '+ Light density point (AD only)', sr: '+ Laka tačka gustine (samo AD)' },
-  'field.light.label':      { en: 'Light density point', sr: 'Laka tačka gustine' },
-  'field.light.note':       { en: 'For buildings outside the typology sample. AD and one photo only. Gives the AD map layer more points. Not a passport, never part of any CI.', sr: 'Za objekte van uzorka po tipologijama. Samo AD i jedna fotografija. Daje više tačaka AD sloju mape. Nije pasoš i nikada ne ulazi u CI.' },
-  'field.light.pickCat':    { en: 'Pick the dominant facade material category.', sr: 'Izaberite kategoriju dominantnog materijala fasade.' },
-  'field.light.catA':       { en: 'A · stone, wood, corten, marble-aggregate concrete · AD 0.80', sr: 'A · kamen, drvo, korten, beton sa mermernim agregatom · AD 0.80' },
-  'field.light.catB':       { en: 'B · terracotta, patinated metal, fired brick · AD 0.65', sr: 'B · terakota, patinirani metal, pečena opeka · AD 0.65' },
-  'field.light.catC':       { en: 'C · painted render, standard glazing · AD 0.40', sr: 'C · bojeni malter, standardno zastakljivanje · AD 0.40' },
-  'field.light.catD':       { en: 'D · PVC, composite panels, mirror/tinted glass, siding · AD 0.15', sr: 'D · PVC, kompozitni paneli, reflektujuće/zatamnjeno staklo, siding · AD 0.15' },
-  'field.light.researcher': { en: 'Researcher name', sr: 'Ime istraživača' },
-  'field.light.access':     { en: 'Access limited (fence, no close check): reduced reliability', sr: 'Ograničen pristup (ograda, bez provere izbliza): smanjena pouzdanost' },
-  'field.light.notes':      { en: 'Notes (optional)', sr: 'Beleške (nije obavezno)' },
-  'field.light.send':       { en: '→ Send light point', sr: '→ Pošalji laku tačku' },
-  'field.light.sending':    { en: 'Sending…', sr: 'Slanje…' },
-  'field.light.sent':       { en: '✓ Saved as {pointId}. Ready for the next building.', sr: '✓ Sačuvano kao {pointId}. Spremno za sledeći objekat.' },
-  'field.light.errCat':     { en: 'Pick an AD category first', sr: 'Prvo izaberite AD kategoriju' },
-  'field.light.errPhoto':   { en: 'Take one photo first', sr: 'Prvo napravite jednu fotografiju' },
-  'field.light.netError':   { en: 'Network error: the point may or may not be saved. Check the AD layer on the map before sending again.', sr: 'Greška mreže: tačka možda jeste, a možda nije sačuvana. Proverite AD sloj na mapi pre ponovnog slanja.' },
+  'field.status.good':         { en: 'Good · ±{acc} m', sr: 'Dobro · ±{acc} m', ru: "Хорошо · ±{acc} м" },
+
+  'field.status.improving':    { en: 'Improving… ±{acc} m', sr: 'Poboljšava se… ±{acc} m', ru: "Уточняется… ±{acc} м" },
+
+  'field.status.searching':    { en: 'Searching… ±{acc} m', sr: 'Traženje… ±{acc} m', ru: "Поиск… ±{acc} м" },
+
+  'field.status.error':        { en: 'Error', sr: 'Greška', ru: "Ошибка" },
+
+
+  'field.gps.searching':       { en: 'Searching…', sr: 'Traženje…', ru: "Поиск…" },
+
+  'field.gps.accuracy':        { en: 'Accuracy: ±{acc} m', sr: 'Tačnost: ±{acc} m', ru: "Точность: ±{acc} м" },
+
+  'field.gps.errNotSupported': { en: 'Geolocation not supported by this browser.', sr: 'Ovaj pregledač ne podržava geolokaciju.', ru: "Геолокация не поддерживается этим браузером." },
+
+  'field.gps.errPermission':   { en: 'Permission denied — allow location in browser', sr: 'Pristup odbijen — dozvolite lokaciju u pregledaču', ru: "Доступ запрещён — разреши геолокацию в браузере" },
+
+  'field.gps.errUnavailable':  { en: 'Position unavailable — go outside', sr: 'Pozicija nedostupna — izađite napolje', ru: "Позиция недоступна — выйди на открытое место" },
+
+  'field.gps.errTimeout':      { en: 'Timeout — tap Get GPS again', sr: 'Isteklo vreme — ponovo dodirnite Preuzmi GPS', ru: "Время ожидания вышло — попробуй снова" },
+
+  'field.gps.errGeneric':      { en: 'Location error', sr: 'Greška lokacije', ru: "Ошибка геолокации" },
+
+
+  'field.zone.loading':        { en: 'Loading zones…', sr: 'Učitavanje zona…', ru: "Загрузка зон…" },
+
+  'field.zone.waitingGps':     { en: 'Waiting for GPS…', sr: 'Čekanje GPS-a…', ru: "Ожидание GPS…" },
+
+  'field.zone.detected':       { en: '{zoneId} ✓', sr: '{zoneId} ✓', ru: "{zoneId} ✓" },
+
+  'field.zone.manual':         { en: '{zoneId} (manual)', sr: '{zoneId} (ručno)', ru: "{zoneId} (вручную)" },
+
+  'field.zone.outside':        { en: 'Outside known zones — pick manually below, or create a new zone', sr: 'Van poznatih zona — izaberite ručno ispod, ili napravite novu zonu', ru: "Вне известных зон — выбери вручную ниже или создай новую зону" },
+
+  'field.zone.selectManually': { en: '— select zone manually —', sr: '— izaberite zonu ručno —', ru: "— выбери зону вручную —" },
+
+  'field.zone.refreshing':     { en: 'Refreshing zone list…', sr: 'Osvežavanje liste zona…', ru: "Обновление списка зон…" },
+
+
+  'field.objectLabel':             { en: 'Object', sr: 'Objekat', ru: "Объект" },
+
+  'field.object.loading':          { en: 'Loading registry…', sr: 'Učitavanje registra…', ru: "Загрузка реестра…" },
+
+  'field.object.repeat':           { en: 'Repeat audit: {name}', sr: 'Ponovljeno merenje: {name}', ru: "Повторный замер: {name}" },
+
+  'field.object.repeatDetail':     { en: '{cpId} · {dist} m from passport anchor. This measurement will be added to the existing passport.', sr: '{cpId} · {dist} m od sidrene tačke pasoša. Ovo merenje biće dodato postojećem pasošu.', ru: "{cpId} · {dist} м от точки паспорта. Замер добавится к существующему паспорту." },
+
+  'field.object.zoneFromPassport': { en: 'Zone taken from the passport: {zoneId}.', sr: 'Zona preuzeta iz pasoša: {zoneId}.', ru: "Зона взята из паспорта: {zoneId}." },
+
+  'field.object.new':              { en: 'New object', sr: 'Novi objekat', ru: "Новый объект" },
+
+  'field.object.newNearby':        { en: 'New object (a passport is nearby)', sr: 'Novi objekat (pasoš je u blizini)', ru: "Новый объект (рядом есть паспорт)" },
+
+  'field.object.nearbyDetail':     { en: '{name} is {dist} m away. If this is the same building, stand within {radius} m of where it was first measured, otherwise a duplicate passport will be created.', sr: '{name} je udaljen {dist} m. Ako je to isti objekat, stanite na manje od {radius} m od mesta prvog merenja, inače će biti napravljen dupli pasoš.', ru: "{name} в {dist} м. Если это то же здание, встань ближе {radius} м к первой точке, иначе создастся дубль паспорта." },
+
+  'field.light.toggle':     { en: '+ Light density point (AD only)', sr: '+ Laka tačka gustine (samo AD)', ru: "+ Лёгкая точка плотности (только AD)" },
+
+  'field.light.label':      { en: 'Light density point', sr: 'Laka tačka gustine', ru: "Лёгкая точка плотности" },
+
+  'field.light.note':       { en: 'For buildings outside the typology sample. AD and one photo only. Gives the AD map layer more points. Not a passport, never part of any CI.', sr: 'Za objekte van uzorka po tipologijama. Samo AD i jedna fotografija. Daje više tačaka AD sloju mape. Nije pasoš i nikada ne ulazi u CI.', ru: "Для зданий вне типологической выборки. Только AD и одно фото. Пополняет слой AD на карте. Не паспорт, в CI не входит." },
+
+  'field.light.pickCat':    { en: 'Pick the dominant facade material category.', sr: 'Izaberite kategoriju dominantnog materijala fasade.', ru: "Выбери преобладающую категорию материала фасада." },
+
+  'field.light.catA':       { en: 'A · stone, wood, corten, marble-aggregate concrete · AD 0.80', sr: 'A · kamen, drvo, korten, beton sa mermernim agregatom · AD 0.80', ru: "A · камень, дерево, кортен, бетон с мраморным заполнителем · AD 0.80" },
+
+  'field.light.catB':       { en: 'B · terracotta, patinated metal, fired brick · AD 0.65', sr: 'B · terakota, patinirani metal, pečena opeka · AD 0.65', ru: "B · терракота, патинированный металл, обожжённый кирпич · AD 0.65" },
+
+  'field.light.catC':       { en: 'C · painted render, standard glazing · AD 0.40', sr: 'C · bojeni malter, standardno zastakljivanje · AD 0.40', ru: "C · окрашенная штукатурка, стандартное остекление · AD 0.40" },
+
+  'field.light.catD':       { en: 'D · PVC, composite panels, mirror/tinted glass, siding · AD 0.15', sr: 'D · PVC, kompozitni paneli, reflektujuće/zatamnjeno staklo, siding · AD 0.15', ru: "D · PVC, композитные панели, зеркальное/тонированное стекло, сайдинг · AD 0.15" },
+
+  'field.light.researcher': { en: 'Researcher name', sr: 'Ime istraživača', ru: "Имя исследователя" },
+
+  'field.light.access':     { en: 'Access limited (fence, no close check): reduced reliability', sr: 'Ograničen pristup (ograda, bez provere izbliza): smanjena pouzdanost', ru: "Доступ ограничен (забор, нет осмотра вблизи): сниженная надёжность" },
+
+  'field.light.notes':      { en: 'Notes (optional)', sr: 'Beleške (nije obavezno)', ru: "Заметки (необязательно)" },
+
+  'field.light.send':       { en: '→ Send light point', sr: '→ Pošalji laku tačku', ru: "→ Отправить лёгкую точку" },
+
+  'field.light.sending':    { en: 'Sending…', sr: 'Slanje…', ru: "Отправка…" },
+
+  'field.light.sent':       { en: '✓ Saved as {pointId}. Ready for the next building.', sr: '✓ Sačuvano kao {pointId}. Spremno za sledeći objekat.', ru: "✓ Сохранено как {pointId}. Готово к следующему зданию." },
+
+  'field.light.errCat':     { en: 'Pick an AD category first', sr: 'Prvo izaberite AD kategoriju', ru: "Сначала выбери категорию AD" },
+
+  'field.light.errPhoto':   { en: 'Take one photo first', sr: 'Prvo napravite jednu fotografiju', ru: "Сначала сделай одно фото" },
+
+  'field.light.netError':   { en: 'Network error: the point may or may not be saved. Check the AD layer on the map before sending again.', sr: 'Greška mreže: tačka možda jeste, a možda nije sačuvana. Proverite AD sloj na mapi pre ponovnog slanja.', ru: "Ошибка сети: точка могла сохраниться или нет. Проверь слой AD на карте перед повтором." },
+
 
   // v8.13: точка вида с воды (MARITIME_POINTS) в field.html
-  'field.mp.toggle':        { en: '+ Maritime view point (from the water)', sr: '+ Tačka pogleda sa vode' },
-  'field.mp.label':         { en: 'Maritime view point', sr: 'Tačka pogleda sa vode' },
-  'field.mp.note':          { en: 'Built-up coast as seen from the water. One point = one stretch of the view. Separate indicator, never part of any CI, no passport.', sr: 'Izgrađena obala viđena sa vode. Jedna tačka = jedan deo pogleda. Poseban pokazatelj, nikada ne ulazi u CI, bez pasoša.' },
-  'field.mp.zone':          { en: 'Zone: {zone}', sr: 'Zona: {zone}' },
-  'field.mp.noZone':        { en: 'Zone: none (pick one in the zone list above, or the point is saved as NOZONE)', sr: 'Zona: nema (izaberite je na listi zona iznad, inače se tačka čuva kao NOZONE)' },
-  'field.mp.distance':      { en: 'Distance from the core, km', sr: 'Udaljenost od jezgra, km' },
-  'field.mp.layer':         { en: 'Depth layer', sr: 'Sloj dubine' },
-  'field.mp.layer0':        { en: 'Shore', sr: 'Obala' },
-  'field.mp.layer1':        { en: 'Behind road', sr: 'Iza magistrale' },
-  'field.mp.layer2':        { en: 'Third plane', sr: 'Treći plan' },
-  'field.mp.hist':          { en: 'Historical layering, 1–5', sr: 'Istorijska slojevitost, 1–5' },
-  'field.mp.conn':          { en: 'Connectivity, 1–5', sr: 'Povezanost, 1–5' },
-  'field.mp.intervention':  { en: 'Abrupt intervention at this point (a real break, not sparse data)', sr: 'Nagla intervencija na ovoj tački (stvarni prekid, ne retki podaci)' },
-  'field.mp.pointLabel':    { en: 'Point name, e.g. Baošići · Carine', sr: 'Naziv tačke, npr. Baošići · Carine' },
-  'field.mp.notePh':        { en: 'Note, incl. conflicting pairs: Sv. Ivan + 2000s housing block, conflict', sr: 'Beleška, uklj. konfliktne parove: Sv. Ivan + stambeni blok iz 2000-ih, konflikt' },
-  'field.mp.send':          { en: '→ Send maritime point', sr: '→ Pošalji tačku pogleda' },
-  'field.mp.sent':          { en: '✓ Saved as {pointId}. Distance and layer kept for the next point.', sr: '✓ Sačuvano kao {pointId}. Udaljenost i sloj ostaju za sledeću tačku.' },
-  'field.mp.errDistance':   { en: 'Enter the distance in km', sr: 'Unesite udaljenost u km' },
-  'field.mp.errLayer':      { en: 'Pick a depth layer', sr: 'Izaberite sloj dubine' },
-  'field.mp.errScales':     { en: 'Rate both scales, 1–5', sr: 'Ocenite obe skale, 1–5' },
-  'field.mp.errPhotos':     { en: 'Max {max} photos per point', sr: 'Najviše {max} fotografije po tački' },
-  'field.mp.netError':      { en: 'Network error: the point may or may not be saved. Check the maritime chart before sending again.', sr: 'Greška mreže: tačka možda jeste, a možda nije sačuvana. Proverite grafikon pogleda sa vode pre ponovnog slanja.' },
-  'field.mp.chartLink':     { en: '↗ Open the maritime view chart', sr: '↗ Otvori grafikon pogleda sa vode' },
+  'field.mp.toggle':        { en: '+ Maritime view point (from the water)', sr: '+ Tačka pogleda sa vode', ru: "+ Точка вида с воды" },
+
+  'field.mp.label':         { en: 'Maritime view point', sr: 'Tačka pogleda sa vode', ru: "Точка вида с воды" },
+
+  'field.mp.note':          { en: 'Built-up coast as seen from the water. One point = one stretch of the view. Separate indicator, never part of any CI, no passport.', sr: 'Izgrađena obala viđena sa vode. Jedna tačka = jedan deo pogleda. Poseban pokazatelj, nikada ne ulazi u CI, bez pasoša.', ru: "Застройка берега со стороны воды. Одна точка = один участок вида. Отдельный показатель, в CI не входит, без паспорта." },
+
+  'field.mp.zone':          { en: 'Zone: {zone}', sr: 'Zona: {zone}', ru: "Зона: {zone}" },
+
+  'field.mp.noZone':        { en: 'Zone: none (pick one in the zone list above, or the point is saved as NOZONE)', sr: 'Zona: nema (izaberite je na listi zona iznad, inače se tačka čuva kao NOZONE)', ru: "Зона: нет (выбери в списке выше, иначе сохранится как NOZONE)" },
+
+  'field.mp.distance':      { en: 'Distance from the core, km', sr: 'Udaljenost od jezgra, km', ru: "Расстояние от ядра, км" },
+
+  'field.mp.layer':         { en: 'Depth layer', sr: 'Sloj dubine', ru: "Слой глубины" },
+
+  'field.mp.layer0':        { en: 'Shore', sr: 'Obala', ru: "Берег" },
+
+  'field.mp.layer1':        { en: 'Behind road', sr: 'Iza magistrale', ru: "За дорогой" },
+
+  'field.mp.layer2':        { en: 'Third plane', sr: 'Treći plan', ru: "Третий план" },
+
+  'field.mp.hist':          { en: 'Historical layering, 1–5', sr: 'Istorijska slojevitost, 1–5', ru: "Историческая слоистость, 1–5" },
+
+  'field.mp.conn':          { en: 'Connectivity, 1–5', sr: 'Povezanost, 1–5', ru: "Связность, 1–5" },
+
+  'field.mp.intervention':  { en: 'Abrupt intervention at this point (a real break, not sparse data)', sr: 'Nagla intervencija na ovoj tački (stvarni prekid, ne retki podaci)', ru: "Резкое вмешательство в этой точке (реальный разрыв, не нехватка данных)" },
+
+  'field.mp.pointLabel':    { en: 'Point name, e.g. Baošići · Carine', sr: 'Naziv tačke, npr. Baošići · Carine', ru: "Название точки, напр. Baošići · Carine" },
+
+  'field.mp.notePh':        { en: 'Note, incl. conflicting pairs: Sv. Ivan + 2000s housing block, conflict', sr: 'Beleška, uklj. konfliktne parove: Sv. Ivan + stambeni blok iz 2000-ih, konflikt', ru: "Заметка, вкл. конфликтные пары: Sv. Ivan + жилой блок 2000-х, конфликт" },
+
+  'field.mp.send':          { en: '→ Send maritime point', sr: '→ Pošalji tačku pogleda', ru: "→ Отправить точку вида с воды" },
+
+  'field.mp.sent':          { en: '✓ Saved as {pointId}. Distance and layer kept for the next point.', sr: '✓ Sačuvano kao {pointId}. Udaljenost i sloj ostaju za sledeću tačku.', ru: "✓ Сохранено как {pointId}. Расстояние и слой сохранены для следующей точки." },
+
+  'field.mp.errDistance':   { en: 'Enter the distance in km', sr: 'Unesite udaljenost u km', ru: "Укажи расстояние в км" },
+
+  'field.mp.errLayer':      { en: 'Pick a depth layer', sr: 'Izaberite sloj dubine', ru: "Выбери слой глубины" },
+
+  'field.mp.errScales':     { en: 'Rate both scales, 1–5', sr: 'Ocenite obe skale, 1–5', ru: "Оцени обе шкалы, 1–5" },
+
+  'field.mp.errPhotos':     { en: 'Max {max} photos per point', sr: 'Najviše {max} fotografije po tački', ru: "Максимум {max} фото на точку" },
+
+  'field.mp.netError':      { en: 'Network error: the point may or may not be saved. Check the maritime chart before sending again.', sr: 'Greška mreže: tačka možda jeste, a možda nije sačuvana. Proverite grafikon pogleda sa vode pre ponovnog slanja.', ru: "Ошибка сети: точка могла сохраниться или нет. Проверь график вида с воды перед повтором." },
+
+  'field.mp.chartLink':     { en: '↗ Open the maritime view chart', sr: '↗ Otvori grafikon pogleda sa vode', ru: "↗ Открыть график вида с воды" },
+
 
   // v8.13: maritime.html (сами графики, оси и таблица всегда на английском, см. шапку файла)
   'mp.subtitle':            { en: 'Maritime View Profile', sr: 'Profil pogleda sa vode' },

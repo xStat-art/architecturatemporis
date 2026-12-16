@@ -301,17 +301,60 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.4);
   }
   .leaflet-tooltip-top:before { border-top-color: #c55a11; }
+
+  /* ── TASK_021: START button, visible heading, form language switcher (dark brand theme preserved) ── */
+  .field-heading {
+    font-size: 20px; font-weight: 700; color: #ffffff; text-align: center;
+    margin: 4px 0 6px; line-height: 1.3;
+  }
+  .field-lead {
+    font-size: 13px; color: #aaaaaa; text-align: center;
+    margin: 0 auto 18px; max-width: 540px; line-height: 1.45;
+  }
+  .gps-value.dim { word-break: normal; overflow-wrap: break-word; }
+  .btn-start {
+    width: 100%; min-height: 52px; padding: 14px 18px;
+    font-family: Arial, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 1px;
+    text-transform: none; word-break: normal; overflow-wrap: break-word; background: #c55a11; color: #ffffff;
+    border: none; border-radius: 4px; cursor: pointer; margin-bottom: 12px;
+  }
+  .btn-start:active { background: #a84b0d; }
+  .form-lang-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .form-lang-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #888; }
+  .form-lang-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .form-lang-btn {
+    min-height: 36px; padding: 6px 12px; font-family: Arial, sans-serif;
+    font-size: 12px; font-weight: 700; color: #bbb; background: #1a1a1a;
+    border: 1px solid #333; border-radius: 4px; cursor: pointer;
+  }
+  .form-lang-btn.active { color: #fff; background: #c55a11; border-color: #c55a11; }
+  .form-notice {
+    padding: 10px 12px; border-radius: 4px; font-size: 12px; font-weight: 700;
+    margin-bottom: 8px; line-height: 1.4;
+  }
+  .form-notice.warn { background: #2b1d0e; color: #ffd699; border: 1px solid #c55a11; }
+  .form-notice.active { background: #102616; color: #b7f0c4; border: 1px solid #4CAF50; }
 </style>
 </head>
 <body>
 
-<div class="lang-toggle">
-  <button type="button" class="lang-toggle-btn" data-lang="en" data-i18n="lang.toggle.en">EN</button>
-  <button type="button" class="lang-toggle-btn" data-lang="sr" data-i18n="lang.toggle.sr">SR</button>
-</div>
+
 
 <div class="logo"><a href="index.html" style="color:inherit;text-decoration:none;">AT<span>RC</span></a></div>
 <div class="subtitle" data-i18n="field.subtitle">CI Field Data Collection</div>
+<h1 class="field-heading" data-i18n="field.pageHeading">Field Measurement · CI &amp; GPS</h1>
+<p class="field-lead" data-i18n="field.pageLead">Read the form below first. At the building, press START to lock GPS and open the form for entry.</p>
+<div class="form-lang-bar" style="justify-content:center; margin-bottom:14px;">
+  <span class="form-lang-label" data-i18n="field.form.langLabel">Language</span>
+  <div class="form-lang-seg" role="group" aria-label="Language">
+    <button type="button" class="form-lang-btn" data-form-lang="ru" onclick="selectUnifiedLang('ru')">RU</button>
+    <button type="button" class="form-lang-btn" data-form-lang="en" onclick="selectUnifiedLang('en')">EN</button>
+    <button type="button" class="form-lang-btn" data-form-lang="sr" onclick="selectUnifiedLang('sr')">SR</button>
+  </div>
+</div>
 
 <div class="status">
   <div class="dot idle" id="dot"></div>
@@ -398,9 +441,12 @@
   <a href="maritime.html" target="_blank" class="map-link" data-i18n="field.mp.chartLink" style="margin-top:8px; margin-bottom:0;">↗ Open the maritime view chart</a>
 </div>
 
-<button class="btn-launch disabled" id="btnLaunch" type="button" data-i18n="field.btnLaunch" onclick="openEmbeddedForm()">→ Open Field Form</button>
+<button class="btn-start" id="btnStart" type="button" data-i18n="field.btnStart" onclick="startMeasurement()">Lock object coordinates</button>
+<button class="btn-sec" id="btnRefix" type="button" data-i18n="field.btnRefix" style="display:none; width:100%; margin-bottom:12px;" onclick="refixMeasurementGps()">Lock again</button>
+<button class="btn-launch disabled" id="btnLaunch" type="button" data-i18n="field.btnLaunch" style="display:none;" onclick="openEmbeddedForm()">→ Open Field Form</button>
 
-<div id="formEmbedBox" style="display:none; margin-bottom:12px;">
+<div id="formEmbedBox" style="display:block; margin-bottom:14px;">
+  <div id="formPreviewBanner" class="form-notice warn" data-i18n="field.form.previewWarn">Form preview. Enter data after you lock the object coordinates.</div>
   <iframe id="formFrame" style="width:100%; height:65vh; border:1px solid #2e2e2e; background:#fff; display:block;"></iframe>
   <a id="formFallbackLink" href="#" target="_blank" class="map-link" data-i18n="field.formFallbackLink" style="margin-top:8px; margin-bottom:0;">↗ Trouble loading? Open form in new tab instead</a>
 </div>
@@ -448,9 +494,93 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="i18n.js?v=20260929"></script>
+<script src="i18n.js?v=20261216"></script>
 <script>
 const FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSe45pgFLqXMaagHHn7W34oeogulfu9Z_dF9iKYa12eX1qlK8w/viewform';
+
+// ── Конфигурация трёх языковых версий формы (заполняется из вывода FormBuilder.gs) ──
+const FORM_CONFIG = {
+  ru: {
+    formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfClSEr74uUZky5Q8nxCzeUUuy7Uz1Ljl_eTFE2ecV668AT7w/viewform',
+    entries: { GPS_TEXT: 'entry.1075279085', GPS_ACCURACY: 'entry.958104268', ZONE_ID_TEXT: 'entry.1099121252', OBJECT_NAME: 'entry.1901175494' }
+  },
+  en: {
+    formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdcRsAzw2u5pVniVXneiDdA94lG33YJbcgP-KuhUzDBQpjqPQ/viewform',
+    entries: { GPS_TEXT: 'entry.1075279085', GPS_ACCURACY: 'entry.958104268', ZONE_ID_TEXT: 'entry.1099121252', OBJECT_NAME: 'entry.1901175494' }
+  },
+  sr: {
+    formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeTCpzZiNAkJdLtq72t78ey7DxSSZtqq_LA2hpdkLKusQS49w/viewform',
+    entries: { GPS_TEXT: 'entry.1075279085', GPS_ACCURACY: 'entry.958104268', ZONE_ID_TEXT: 'entry.1099121252', OBJECT_NAME: 'entry.1901175494' }
+  }
+};
+const FORM_LANG_STORAGE_KEY = 'atrc_field_form_lang';
+let currentFormLang = 'en';
+
+function getActiveFormBaseUrl(lang) {
+  const cfg = FORM_CONFIG[lang];
+  return (cfg && cfg.formUrl && cfg.formUrl !== '__TODO__') ? cfg.formUrl : FORM_BASE;
+}
+
+function getActiveEntryId(lang, key, fallbackConst) {
+  const cfg = FORM_CONFIG[lang];
+  if (cfg && cfg.entries && cfg.entries[key] && cfg.entries[key] !== '__TODO__') {
+    return cfg.entries[key];
+  }
+  return fallbackConst;
+}
+
+function detectDefaultFieldLang() {
+  try {
+    const saved = localStorage.getItem(FORM_LANG_STORAGE_KEY);
+    if (saved === 'ru' || saved === 'en' || saved === 'sr') return saved;
+  } catch (e) {}
+  const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+  if (nav.startsWith('ru')) return 'ru';
+  if (nav.startsWith('sr') || nav.startsWith('me') || nav.startsWith('hr') || nav.startsWith('bs')) return 'sr';
+  if (nav.startsWith('en')) return 'en';
+  return 'en';
+}
+
+function saveFormLang(lang) {
+  try { localStorage.setItem(FORM_LANG_STORAGE_KEY, lang); } catch (e) {}
+}
+
+function updateFormLangButtons() {
+  document.querySelectorAll('.form-lang-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-form-lang') === currentFormLang);
+  });
+}
+
+function applyUnifiedFieldLang(lang) {
+  currentFormLang = lang;
+  updateFormLangButtons();
+  if (typeof applyLanguage === 'function') {
+    applyLanguage(lang);
+  } else {
+    document.documentElement.setAttribute('lang', lang);
+  }
+  document.dispatchEvent(new CustomEvent('atrc:langchange', { detail: { lang: lang } }));
+}
+
+function selectUnifiedLang(lang) {
+  if (lang !== 'ru' && lang !== 'en' && lang !== 'sr') return;
+  if (lang === currentFormLang) return;
+  if (measurementStarted) {
+    if (!window.confirm(t('field.form.langSwitchConfirm'))) return;
+  }
+  saveFormLang(lang);
+  applyUnifiedFieldLang(lang);
+  if (measurementStarted && savedLat && savedLng) {
+    refreshLaunchButton();
+    openEmbeddedForm();
+  } else {
+    const baseUrl = getActiveFormBaseUrl(currentFormLang);
+    const iframe = document.getElementById('formFrame');
+    iframe.onload = null;
+    iframe.src = baseUrl + (baseUrl.indexOf('?') === -1 ? '?embedded=true' : '&embedded=true');
+    document.getElementById('formFallbackLink').href = baseUrl;
+  }
+}
 const GPS_ENTRY = 'entry.1075279085';
 const DATE_ENTRY = 'entry.129520481';
 const TIME_ENTRY = 'entry.1974195465';
@@ -599,6 +729,8 @@ function detectObject() {
     else                                       objectMatch = { state: 'new', obj: null, dist: bestD };
   }
   updateObjectDisplay();
+  const _b = document.getElementById('formPreviewBanner');
+  if (_b) _b.textContent = t(measurementStarted && !autoOpenFormPending ? 'field.form.activeNotice' : 'field.form.previewWarn');
   refreshLaunchButton();
 }
 
@@ -1044,7 +1176,7 @@ function refreshLaunchButton() {
   const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
-  let url = FORM_BASE + '?usp=pp_url'
+  let url = getActiveFormBaseUrl(currentFormLang) + '?usp=pp_url'
     + '&' + GPS_ENTRY + '=' + encodeURIComponent(coords)
     + '&' + DATE_ENTRY + '=' + encodeURIComponent(dateStr)
     + '&' + TIME_ENTRY + '=' + encodeURIComponent(timeStr)
@@ -1091,6 +1223,11 @@ function openEmbeddedForm() {
   iframe.onload = handleFormFrameLoad;
   iframe.src = embedUrl;
 
+  const banner = document.getElementById('formPreviewBanner');
+  if (banner) {
+    banner.className = 'form-notice active';
+    banner.textContent = t('field.form.activeNotice');
+  }
   document.getElementById('formFallbackLink').href = pendingFormUrl;
   document.getElementById('formEmbedBox').style.display = 'block';
   document.getElementById('formEmbedBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1182,7 +1319,7 @@ function resetForNextMeasurement() {
   updateObjectDisplay();
   loadRegistry();
 
-  getLocation(); // сразу начинаем определять координаты для следующего объекта
+  initStandbyPreview(); // ждём нажатия НАЧАЛО у следующего объекта
 }
 
 function getLocation() {
@@ -1216,6 +1353,10 @@ function getLocation() {
       detectZone();       // теперь, когда есть координаты, пробуем определить зону
       detectObject();     // v8.12: и существующий паспорт в радиусе OBJECT_MATCH_M
       refreshLaunchButton();
+      if (autoOpenFormPending && pendingFormUrl) {
+        autoOpenFormPending = false;
+        openEmbeddedForm();
+      }
 
       // v7.14 field.html: НЕ останавливаем слежение по достижении хорошей
       // точности. Раньше clearWatch() здесь замораживал координату навсегда,
@@ -1338,7 +1479,46 @@ function showToast(msg) {
 // теперь запускаем безусловно: браузер сам покажет системный запрос
 // разрешения при первом использовании, а при повторных — определение
 // стартует мгновенно без единого лишнего тапа.
-getLocation();
+let measurementStarted = false;
+let autoOpenFormPending = false;
+
+function initStandbyPreview() {
+  measurementStarted = false;
+  autoOpenFormPending = false;
+  applyUnifiedFieldLang(detectDefaultFieldLang());
+  setStatus('idle', 'field.status.standby');
+  setGpsValueText('field.gps.standby', null, 'gps-value dim');
+  document.getElementById('gpsAccuracy').textContent = '';
+  document.getElementById('objectValue').textContent = t('field.object.standby');
+  document.getElementById('objectDetail').textContent = '';
+  document.getElementById('btnStart').style.display = 'block';
+  document.getElementById('btnRefix').style.display = 'none';
+  const banner = document.getElementById('formPreviewBanner');
+  banner.className = 'form-notice warn';
+  banner.textContent = t('field.form.previewWarn');
+  const baseUrl = getActiveFormBaseUrl(currentFormLang);
+  const iframe = document.getElementById('formFrame');
+  iframe.onload = null;
+  iframe.src = baseUrl + (baseUrl.indexOf('?') === -1 ? '?embedded=true' : '&embedded=true');
+  document.getElementById('formFallbackLink').href = baseUrl;
+  document.getElementById('formEmbedBox').style.display = 'block';
+}
+
+function startMeasurement() {
+  measurementStarted = true;
+  autoOpenFormPending = true;
+  document.getElementById('btnStart').style.display = 'none';
+  document.getElementById('btnRefix').style.display = 'block';
+  getLocation();
+}
+
+function refixMeasurementGps() {
+  measurementStarted = true;
+  autoOpenFormPending = true;
+  getLocation();
+}
+
+initStandbyPreview();
 loadZones();
 loadRegistry();
 
@@ -1348,6 +1528,7 @@ loadRegistry();
 // status text until the next GPS tick. Re-render from the cached
 // key/state each of these functions already tracks (see setStatus /
 // setGpsValueText / setGpsValueCoords / updateZoneDisplay above).
+document.addEventListener('DOMContentLoaded', function() { applyUnifiedFieldLang(currentFormLang); });
 document.addEventListener('atrc:langchange', function() {
   setStatus(lastStatusColor, lastStatusKey, lastStatusVars);
   if (gpsValueState.type === 'text') {
