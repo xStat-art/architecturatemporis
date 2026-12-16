@@ -401,9 +401,9 @@
   <div class="gps-accuracy" id="lightStatus" style="text-align:center; margin-top:8px; min-height:14px;"></div>
 </div>
 
-<button class="btn-sec" id="btnMaritimeToggle" type="button" data-i18n="field.mp.toggle" style="width:100%; margin-bottom:12px;" onclick="toggleMaritimePoint()">+ Maritime view point (from the water)</button>
+<button class="btn-sec" id="btnMaritimeToggle" type="button" data-i18n="field.mp.toggle" style="display:none; width:100%; margin-bottom:12px;" onclick="toggleMaritimePoint()">+ Maritime view point (from the water)</button>
 
-<div class="gps-box lp-box" id="maritimeBox" style="display:none;">
+<div class="gps-box lp-box" id="maritimeBox" style="display:none;" hidden>
   <div class="gps-label" data-i18n="field.mp.label">Maritime view point</div>
   <div class="lp-note" data-i18n="field.mp.note">Built-up coast as seen from the water. One point = one stretch of the view. Separate indicator, never part of any CI, no passport.</div>
   <div class="gps-accuracy" id="maritimeZone" style="margin-bottom:12px;"></div>
