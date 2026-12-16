@@ -303,11 +303,11 @@ const TRANSLATIONS = {
 
   'field.form.previewWarn': { en: "Form preview. Enter data after you lock the object coordinates.", sr: "Pregled formulara. Unesi podatke nakon što zabilježiš koordinate objekta.", ru: "Форма для ознакомления. Данные вводи после того, как ты зафиксировал координаты объекта." },
 
-  'field.form.activeNotice':{ en: "GPS coordinates locked — ready to fill out the form.", sr: "GPS koordinate su zabilježene — formular je spreman za unos.", ru: "Координаты GPS зафиксированы — можно заполнять форму." },
+  'field.form.activeNotice':{ en: "Coordinates locked. Tap “Open Field Form” below.", sr: "Koordinate su zabilježene. Pritisni „Otvori terenski formular“ ispod.", ru: "Координаты зафиксированы. Нажми «Открыть полевую форму» ниже." },
 
   'field.form.langSwitchConfirm': { en: "Form answers will be reset; GPS coordinates will be preserved. Switch language?", sr: "Odgovori u formularu će biti resetovani; GPS koordinate ostaju sačuvane. Promijeniti jezik?", ru: "Ответы в форме будут сброшены; координаты GPS сохранятся. Переключить язык?" },
 
-  'field.formFallbackLink': { en: '↗ Trouble loading? Open form in new tab instead', sr: '↗ Problem sa učitavanjem? Otvori formular u novoj kartici', ru: "↗ Не загружается? Открой форму в новой вкладке" },
+  'field.formFallbackLink': { en: '↗ View the form (view only)', sr: '↗ Pogledaj formular (samo pregled)', ru: "↗ Посмотреть форму (только просмотр)" },
 
   'field.btnGetGps':        { en: '↻ Get GPS', sr: '↻ Preuzmi GPS', ru: "↻ Получить GPS" },
 
@@ -388,9 +388,9 @@ const TRANSLATIONS = {
 
   'field.object.nearbyDetail':     { en: '{name} is {dist} m away. If this is the same building, stand within {radius} m of where it was first measured, otherwise a duplicate passport will be created.', sr: '{name} je udaljen {dist} m. Ako je to isti objekat, stanite na manje od {radius} m od mesta prvog merenja, inače će biti napravljen dupli pasoš.', ru: "{name} в {dist} м. Если это то же здание, встань ближе {radius} м к первой точке, иначе создастся дубль паспорта." },
 
-  'field.light.toggle':     { en: '+ Light density point (AD only)', sr: '+ Laka tačka gustine (samo AD)', ru: "+ Лёгкая точка плотности (только AD)" },
+  'field.light.toggle':     { en: '+ Light density point (AD only)', sr: '+ Laka tačka gustine (samo AD)', ru: "+ Быстрая точка AD (материал фасада)" },
 
-  'field.light.label':      { en: 'Light density point', sr: 'Laka tačka gustine', ru: "Лёгкая точка плотности" },
+  'field.light.label':      { en: 'Light density point', sr: 'Laka tačka gustine', ru: "Быстрая точка AD" },
 
   'field.light.note':       { en: 'For buildings outside the typology sample. AD and one photo only. Gives the AD map layer more points. Not a passport, never part of any CI.', sr: 'Za objekte van uzorka po tipologijama. Samo AD i jedna fotografija. Daje više tačaka AD sloju mape. Nije pasoš i nikada ne ulazi u CI.', ru: "Для зданий вне типологической выборки. Только AD и одно фото. Пополняет слой AD на карте. Не паспорт, в CI не входит." },
 

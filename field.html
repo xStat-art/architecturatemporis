@@ -381,9 +381,9 @@
   <div class="gps-accuracy" id="objectDetail"></div>
 </div>
 
-<button class="btn-sec" id="btnLightToggle" type="button" data-i18n="field.light.toggle" style="width:100%; margin-bottom:12px;" onclick="toggleLightPoint()">+ Light density point (AD only)</button>
+<button class="btn-sec" id="btnLightToggle" type="button" data-i18n="field.light.toggle" style="display:none; width:100%; margin-bottom:12px;" onclick="toggleLightPoint()">+ Light density point (AD only)</button>
 
-<div class="gps-box lp-box" id="lightBox" style="display:none;">
+<div class="gps-box lp-box" id="lightBox" style="display:none;" hidden>
   <div class="gps-label" data-i18n="field.light.label">Light density point</div>
   <div class="lp-note" data-i18n="field.light.note">For buildings outside the typology sample. AD and one photo only. Gives the AD map layer more points. Not a passport, never part of any CI.</div>
   <div class="lp-cats">
@@ -494,7 +494,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="i18n.js?v=20261216"></script>
+<script src="i18n.js?v=20261216b"></script>
 <script>
 const FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSe45pgFLqXMaagHHn7W34oeogulfu9Z_dF9iKYa12eX1qlK8w/viewform';
 
@@ -1207,30 +1207,17 @@ function refreshLaunchButton() {
 let formFrameLoadCount = 0;
 
 function openEmbeddedForm() {
+  // v8.14: форма открывается ОТДЕЛЬНЫМ окном браузера (а не во встроенном
+  // iframe): так Google видит вход пользователя в аккаунт. Имя функции
+  // сохранено, чтобы не трогать остальные вызовы.
   if (!pendingFormUrl) return;
-
-  // Слежение GPS больше не нужно, пока идёт заполнение формы — исследователь
-  // уже стоит на месте, замер зафиксирован (см. также комментарий в
-  // getLocation()).
   if (watchId !== null) {
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
   }
-
-  const embedUrl = pendingFormUrl + '&embedded=true';
-  const iframe = document.getElementById('formFrame');
-  formFrameLoadCount = 0;
-  iframe.onload = handleFormFrameLoad;
-  iframe.src = embedUrl;
-
-  const banner = document.getElementById('formPreviewBanner');
-  if (banner) {
-    banner.className = 'form-notice active';
-    banner.textContent = t('field.form.activeNotice');
-  }
-  document.getElementById('formFallbackLink').href = pendingFormUrl;
-  document.getElementById('formEmbedBox').style.display = 'block';
-  document.getElementById('formEmbedBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  formWasLaunched = true;
+  const w = window.open(pendingFormUrl, '_blank');
+  if (!w) { window.location.href = pendingFormUrl; }
 }
 
 function handleFormFrameLoad() {
@@ -1333,6 +1320,7 @@ function getLocation() {
   setGpsValueText('field.gps.searching', null, 'gps-value dim');
   document.getElementById('gpsAccuracy').textContent = '';
   document.getElementById('btnLaunch').className = 'btn-launch disabled';
+  document.getElementById('btnLaunch').style.display = 'none';
 
   // Clear previous watch
   if (watchId !== null) { navigator.geolocation.clearWatch(watchId); }
@@ -1354,8 +1342,16 @@ function getLocation() {
       detectObject();     // v8.12: и существующий паспорт в радиусе OBJECT_MATCH_M
       refreshLaunchButton();
       if (autoOpenFormPending && pendingFormUrl) {
+        // v8.14: форма открывается отдельным окном по тапу (встроенное окно
+        // Google на телефонах блокирует вход в аккаунт). Здесь только
+        // показываем кнопку «Открыть полевую форму»; координата продолжает
+        // уточняться до тапа.
         autoOpenFormPending = false;
-        openEmbeddedForm();
+        const _lb = document.getElementById('btnLaunch');
+        _lb.style.display = 'block';
+        const _bn = document.getElementById('formPreviewBanner');
+        if (_bn) { _bn.className = 'form-notice active'; _bn.textContent = t('field.form.activeNotice'); }
+        _lb.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
 
       // v7.14 field.html: НЕ останавливаем слежение по достижении хорошей
@@ -1499,7 +1495,7 @@ function initStandbyPreview() {
   const baseUrl = getActiveFormBaseUrl(currentFormLang);
   const iframe = document.getElementById('formFrame');
   iframe.onload = null;
-  iframe.src = baseUrl + (baseUrl.indexOf('?') === -1 ? '?embedded=true' : '&embedded=true');
+  iframe.style.display = 'none'; // v8.14: встроенное окно не используется
   document.getElementById('formFallbackLink').href = baseUrl;
   document.getElementById('formEmbedBox').style.display = 'block';
 }
