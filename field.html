@@ -606,6 +606,7 @@ const MAP_EDITOR_URL = 'https://xstat-art.github.io/architecturatemporis/ATRC_CI
 let savedLat = null;
 let savedLng = null;
 let savedAccuracy = null;
+let savedFixAt = null; // v8.15: момент, когда получена savedLat/savedLng
 let watchId  = null;
 let zones = {};          // { zoneId: [[lat,lng], ...] }
 let zonesLoaded = false;
@@ -1171,7 +1172,9 @@ function refreshLaunchButton() {
   if (savedLat === null) return;
   const coords = savedLat + ', ' + savedLng;
 
-  const now = new Date();
+  // v8.15: дата и время берутся из момента фиксации точки, а не из момента
+  // сборки ссылки (её пересобирают и смена языка, и выбор зоны).
+  const now = savedFixAt || new Date();
   const pad = n => String(n).padStart(2, '0');
   const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -1216,8 +1219,12 @@ function openEmbeddedForm() {
     watchId = null;
   }
   formWasLaunched = true;
-  const w = window.open(pendingFormUrl, '_blank');
-  if (!w) { window.location.href = pendingFormUrl; }
+  const url = pendingFormUrl;
+  const w = window.open(url, '_blank');
+  // v8.15: точка использована — сбрасываем её, чтобы следующий дом нельзя
+  // было открыть со старыми координатами, датой и временем.
+  resetForNextMeasurement();
+  if (!w) { window.location.href = url; }
 }
 
 function handleFormFrameLoad() {
@@ -1289,6 +1296,7 @@ function resetForNextMeasurement() {
   savedLat = null;
   savedLng = null;
   savedAccuracy = null;
+  savedFixAt = null;
   detectedZoneId = null;
   manualZoneId = null;
   pendingFormUrl = null;
@@ -1334,6 +1342,7 @@ function getLocation() {
       savedLat = lat;
       savedLng = lng;
       savedAccuracy = acc;
+      savedFixAt = new Date();
 
       setGpsValueCoords(lat + ', ' + lng);
       document.getElementById('gpsAccuracy').textContent = t('field.gps.accuracy', { acc: acc });
@@ -1489,6 +1498,8 @@ function initStandbyPreview() {
   document.getElementById('objectDetail').textContent = '';
   document.getElementById('btnStart').style.display = 'block';
   document.getElementById('btnRefix').style.display = 'none';
+  document.getElementById('btnLaunch').className = 'btn-launch disabled';
+  document.getElementById('btnLaunch').style.display = 'none';
   const banner = document.getElementById('formPreviewBanner');
   banner.className = 'form-notice warn';
   banner.textContent = t('field.form.previewWarn');
