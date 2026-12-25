@@ -303,11 +303,42 @@ const TRANSLATIONS = {
 
   'field.form.previewWarn': { en: "Form preview. Enter data after you lock the object coordinates.", sr: "Pregled formulara. Unesi podatke nakon što zabilježiš koordinate objekta.", ru: "Форма для ознакомления. Данные вводи после того, как ты зафиксировал координаты объекта." },
 
-  'field.form.activeNotice':{ en: "Coordinates locked. Tap “Open Field Form” below.", sr: "Koordinate su zabilježene. Pritisni „Otvori terenski formular“ ispod.", ru: "Координаты зафиксированы. Нажми «Открыть полевую форму» ниже." },
+  'field.form.activeNotice':{ en: "Coordinates locked. Confirm the building, then tap “Open Field Form”.", sr: "Koordinate su zabilježene. Potvrdi kuću, pa pritisni „Otvori terenski formular“.", ru: "Координаты зафиксированы. Подтверди дом, затем нажми «Открыть полевую форму»." },
 
   'field.form.langSwitchConfirm': { en: "Form answers will be reset; GPS coordinates will be preserved. Switch language?", sr: "Odgovori u formularu će biti resetovani; GPS koordinate ostaju sačuvane. Promijeniti jezik?", ru: "Ответы в форме будут сброшены; координаты GPS сохранятся. Переключить язык?" },
 
   'field.formFallbackLink': { en: '↗ View the form (view only)', sr: '↗ Pogledaj formular (samo pregled)', ru: "↗ Посмотреть форму (только просмотр)" },
+
+  // v8.16: выбор дома по B-номеру
+  'field.pick.label': { en: "Object: which building is this?", sr: "Objekat: koja je ovo kuća?", ru: "Объект: какой это дом?" },
+  'field.pick.other': { en: "Another building / not in the list", sr: "Druga kuća / nema je na spisku", ru: "Другое здание / нет в списке" },
+  'field.pick.manualPh': { en: "Number or name, e.g. B086", sr: "Broj ili naziv, npr. B086", ru: "Номер или название, например B086" },
+  'field.pick.confirm': { en: "This is the building: {id}", sr: "To je ta kuća: {id}", ru: "Это тот дом: {id}" },
+  'field.pick.confirmed': { en: "✓ Confirmed: {id}", sr: "✓ Potvrđeno: {id}", ru: "✓ Подтверждено: {id}" },
+  'field.pick.chooseFirst': { en: "Choose a building first", sr: "Prvo izaberi kuću", ru: "Сначала выбери дом" },
+  'field.pick.toMe': { en: "To my position", sr: "Na moju tačku", ru: "К моей точке" },
+  'field.pick.legMe': { en: "you", sr: "ti", ru: "ты" },
+  'field.pick.legTarget': { en: "target", sr: "cilj", ru: "цель" },
+  'field.pick.legDone': { en: "already measured", sr: "već snimljeno", ru: "уже снят" },
+  'field.pick.legOther': { en: "not a target", sr: "nije cilj", ru: "не цель" },
+  'field.pick.targets': { en: "Targets", sr: "Ciljevi", ru: "Цели" },
+  'field.pick.sortDist': { en: "by distance", sr: "po udaljenosti", ru: "по расстоянию" },
+  'field.pick.sortNum': { en: "by number", sr: "po broju", ru: "по номеру" },
+  'field.pick.extra': { en: "Additional targets", sr: "Dodatni ciljevi", ru: "Дополнительные" },
+  'field.pick.targetNo': { en: "target {n}", sr: "cilj {n}", ru: "цель {n}" },
+  'field.pick.access': { en: "access {a}", sr: "pristup {a}", ru: "доступ {a}" },
+  'field.pick.done': { en: "already measured", sr: "već snimljeno", ru: "уже снят" },
+  'field.pick.notTarget': { en: "not on the target list", sr: "nije na spisku ciljeva", ru: "не из списка целей" },
+  'field.pick.m': { en: "{d} m", sr: "{d} m", ru: "{d} м" },
+  'field.pick.doneNote': { en: "{id} is already measured.", sr: "{id} je već snimljena.", ru: "{id} уже снят." },
+  'field.pick.notTargetNote': { en: "{id} is not on the target list. You can still measure it.", sr: "{id} nije na spisku ciljeva. Ipak je možeš snimiti.", ru: "{id} не из списка целей. Снять его всё равно можно." },
+  'field.pick.farNote': { en: "{id} is {d} m from you. Check that this is the building you are standing at.", sr: "{id} je {d} m od tebe. Provjeri da li stojiš baš kod te kuće.", ru: "До {id} {d} м. Проверь, что ты стоишь именно у этого дома." },
+  'field.pick.loading': { en: "Loading the building plan…", sr: "Učitavanje plana kuća…", ru: "Загружаю план домов…" },
+  'field.pick.loadError': { en: "The building plan did not load. Enter the building number by hand. “Lock again” retries the download.", sr: "Plan kuća nije učitan. Upiši broj kuće ručno. „Zabilježi ponovo“ pokušava ponovo.", ru: "План домов не загрузился. Введи номер дома вручную. «Зафиксировать заново» повторит загрузку." },
+  'field.pick.outside': { en: "Outside the zone or not in the list: the nearest building is {d} m away. Choose on the plan or enter the number by hand.", sr: "Van zone ili nema na spisku: najbliža kuća je na {d} m. Izaberi na planu ili upiši broj ručno.", ru: "Вне зоны или нет в списке: до ближайшего дома {d} м. Выбери на плане или введи номер вручную." },
+  'field.pick.farAway': { en: "Outside zone DO·002: there is no building plan for this place. Enter the object name by hand.", sr: "Van zone DO·002: za ovo mjesto nema plana kuća. Upiši naziv objekta ručno.", ru: "Вне зоны DO·002: для этого места нет плана домов. Введи название объекта вручную." },
+  'field.pick.moved': { en: "Your position has moved from where the building was confirmed. Confirm again.", sr: "Tačka se pomjerila od mjesta gdje je kuća potvrđena. Potvrdi ponovo.", ru: "Точка сместилась от места, где дом был подтверждён. Подтверди ещё раз." },
+  'field.pick.statusNotLoaded': { en: "Status not loaded: all targets are shown as not measured.", sr: "Status nije učitan: svi ciljevi su prikazani kao nesnimljeni.", ru: "Статус не загружен: все цели показаны как не обмеренные." },
 
   'field.btnGetGps':        { en: '↻ Get GPS', sr: '↻ Preuzmi GPS', ru: "↻ Получить GPS" },
 

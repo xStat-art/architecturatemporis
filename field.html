@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>ATRC · Field Launcher</title>
+<!-- field.html v8.16 (24.12.2026): выбор дома по B-номеру -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -337,6 +338,62 @@
   }
   .form-notice.warn { background: #2b1d0e; color: #ffd699; border: 1px solid #c55a11; }
   .form-notice.active { background: #102616; color: #b7f0c4; border: 1px solid #4CAF50; }
+
+  /* ── v8.16: выбор дома по B-номеру. Подложка плана светлая: тёмный план
+     нечитаем на солнце (то же правило, что у карты подтверждения). ── */
+  .pk-warn { margin: 0 0 12px; }
+  .pk-cand {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px;
+    padding: 8px 14px; margin-bottom: 6px; text-align: left; cursor: pointer;
+    font-family: Arial, sans-serif; color: #E4DFD5; background: #111;
+    border: 1px solid #2e2e2e; -webkit-tap-highlight-color: transparent;
+  }
+  .pk-cand.sel { border-color: #c55a11; background: #2a1a0f; color: #fff; }
+  .pk-id { font-size: 18px; font-weight: 700; flex-shrink: 0; min-width: 62px; }
+  .pk-meta { font-size: 13px; line-height: 1.35; color: #c4bfb5; flex: 1; }
+  .pk-dist { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pk-other { width: 100%; margin-bottom: 12px; }
+  .pk-note { font-size: 13px; line-height: 1.45; color: #ffd699; margin-bottom: 10px; }
+  .pk-note:empty { display: none; }
+  .pk-confirm { min-height: 56px; margin-bottom: 16px; }
+  .pk-confirm:disabled { background: #111; color: #8f8a80; cursor: default; }
+  .pk-confirm.done { background: #102616; color: #b7f0c4; border: 1px solid #4CAF50; }
+  .pk-plan { position: relative; margin-bottom: 8px; }
+  .pk-plan svg {
+    display: block; width: 100%; height: 280px; background: #F7F2E9;
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+  }
+  .pk-me-btn {
+    position: absolute; right: 8px; bottom: 8px; min-height: 44px; padding: 0 14px;
+    font-family: Arial, sans-serif; font-size: 13px; font-weight: 700;
+    color: #16130F; background: #fff; border: 1px solid #16130F; cursor: pointer;
+  }
+  .pk-plan path, .pk-plan circle { vector-effect: non-scaling-stroke; }
+  .pk-b { fill: #D5D0C6; stroke: #8d877b; stroke-width: 1; }
+  .pk-b.target { fill: #E58A4A; stroke: #8a3c08; stroke-width: 1.5; }
+  .pk-b.target.done { fill: #F3D9C4; stroke: #c08a63; }
+  .pk-b.sel, .pk-b.target.done.sel { fill: #5E4FA3; stroke: #16130F; stroke-width: 3; }
+  .pk-t { font-family: Arial, sans-serif; font-weight: 700; fill: #16130F; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .pk-t.plain { font-weight: 400; fill: #4a463f; }
+  .pk-t.sel { fill: #fff; stroke: #5E4FA3; stroke-width: 0.25em; paint-order: stroke; }
+  .pk-acc { fill: #1565C0; fill-opacity: 0.10; stroke: #1565C0; stroke-opacity: 0.5; stroke-width: 1; pointer-events: none; }
+  .pk-me { fill: #1565C0; stroke: #fff; stroke-width: 3; pointer-events: none; }
+  .pk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: #c4bfb5; margin-bottom: 18px; }
+  .pk-legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; }
+  .pk-listhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pk-listhead .gps-label { margin: 0; }
+  .pk-sort { display: flex; gap: 6px; }
+  .pk-sort .form-lang-btn { min-height: 44px; font-weight: 400; }
+  .pk-list { max-height: 252px; overflow-y: auto; border-top: 1px solid #2e2e2e; border-bottom: 1px solid #2e2e2e; }
+  .pk-row {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 10px;
+    font-family: Arial, sans-serif; text-align: left; color: #fff; background: transparent;
+    border: none; border-bottom: 1px solid #262626; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .pk-row .pk-id { font-size: 16px; min-width: 52px; }
+  .pk-row.done, .pk-row.done .pk-meta { color: #948f85; }
+  .pk-row.sel { background: #2a1a0f; box-shadow: inset 3px 0 0 #c55a11; }
+  .pk-group { padding: 12px 10px 6px; font-size: 13px; color: #c4bfb5; }
 </style>
 </head>
 <body>
@@ -443,6 +500,38 @@
 
 <button class="btn-start" id="btnStart" type="button" data-i18n="field.btnStart" onclick="startMeasurement()">Lock object coordinates</button>
 <button class="btn-sec" id="btnRefix" type="button" data-i18n="field.btnRefix" style="display:none; width:100%; margin-bottom:12px;" onclick="refixMeasurementGps()">Lock again</button>
+
+<!-- v8.16: выбор дома по B-номеру (данные: do002_buildings.json) -->
+<div class="gps-box" id="pickerBox" style="display:none;">
+  <div class="gps-label" data-i18n="field.pick.label">Object: which building is this?</div>
+  <div class="form-notice warn pk-warn" id="pkWarn" style="display:none;"></div>
+  <div id="pkCands"></div>
+  <button type="button" class="btn-sec pk-other" id="pkOther" data-i18n="field.pick.other" onclick="pickerOpenManual()">Another building / not in the list</button>
+  <input class="lp-field" type="text" id="pkManual" maxlength="60" autocomplete="off" autocapitalize="characters" data-i18n-placeholder="field.pick.manualPh" placeholder="Number or name, e.g. B086" style="display:none; font-size:16px;" oninput="pickerManualInput()">
+  <div class="pk-note" id="pkNote"></div>
+  <button type="button" class="btn-start pk-confirm" id="pkConfirm" onclick="pickerConfirm()" disabled></button>
+  <div id="pkPlanWrap" style="display:none;">
+    <div class="pk-plan">
+      <svg id="pkSvg" role="img" aria-label="Plan of nearby buildings"></svg>
+      <button type="button" class="pk-me-btn" data-i18n="field.pick.toMe" onclick="pickerToMe()">To my position</button>
+    </div>
+    <div class="pk-legend">
+      <span><i style="background:#1565C0; border-radius:50%;"></i><span data-i18n="field.pick.legMe">you</span></span>
+      <span><i style="background:#E58A4A;"></i><span data-i18n="field.pick.legTarget">target</span></span>
+      <span><i style="background:#F3D9C4;"></i><span data-i18n="field.pick.legDone">already measured</span></span>
+      <span><i style="background:#D5D0C6;"></i><span data-i18n="field.pick.legOther">not a target</span></span>
+    </div>
+    <div class="pk-listhead">
+      <div class="gps-label" data-i18n="field.pick.targets">Targets</div>
+      <div class="pk-sort">
+        <button type="button" class="form-lang-btn" id="pkSortDist" data-i18n="field.pick.sortDist" onclick="pickerSort('dist')">by distance</button>
+        <button type="button" class="form-lang-btn" id="pkSortNum" data-i18n="field.pick.sortNum" onclick="pickerSort('num')">by number</button>
+      </div>
+    </div>
+    <div class="pk-note" id="pkRegNote"></div>
+    <div class="pk-list" id="pkList"></div>
+  </div>
+</div>
 <button class="btn-launch disabled" id="btnLaunch" type="button" data-i18n="field.btnLaunch" style="display:none;" onclick="openEmbeddedForm()">→ Open Field Form</button>
 
 <div id="formEmbedBox" style="display:block; margin-bottom:14px;">
@@ -494,7 +583,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="i18n.js?v=20261216b"></script>
+<script src="i18n.js?v=20261224a"></script>
 <script>
 const FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSe45pgFLqXMaagHHn7W34oeogulfu9Z_dF9iKYa12eX1qlK8w/viewform';
 
@@ -582,6 +671,7 @@ function selectUnifiedLang(lang) {
   }
 }
 const GPS_ENTRY = 'entry.1075279085';
+const OBJECT_ENTRY = 'entry.1901175494'; // v8.16: «название объекта» = B-номер
 const DATE_ENTRY = 'entry.129520481';
 const TIME_ENTRY = 'entry.1974195465';
 const ACCURACY_ENTRY = 'entry.958104268';
@@ -699,10 +789,12 @@ function loadRegistry() {
         if (!row['CP_ID'] || isNaN(lat) || isNaN(lng)) return;
         registryObjects.push({
           cpId: row['CP_ID'], zoneId: row['Zone_ID'], name: row['Object_Name'],
-          lat: lat, lng: lng, ci: parseFloat(row['CI_current'])
+          lat: lat, lng: lng, ci: parseFloat(row['CI_current']),
+          preliminary: /^PRELIMINARY/.test(row['Rater_Disagreement_Flag'] || '') // v8.16
         });
       });
       registryLoaded = true;
+      registryOk = registryObjects.length > 0; // v8.16
       detectObject();
     },
     error: function() { registryLoaded = true; updateObjectDisplay(); }
@@ -733,6 +825,7 @@ function detectObject() {
   const _b = document.getElementById('formPreviewBanner');
   if (_b) _b.textContent = t(measurementStarted && !autoOpenFormPending ? 'field.form.activeNotice' : 'field.form.previewWarn');
   refreshLaunchButton();
+  updatePicker(); // v8.16
 }
 
 function updateObjectDisplay() {
@@ -770,6 +863,402 @@ function updateObjectDisplay() {
     detail.textContent += ' ' + t('field.object.lowAccuracy', { acc: savedAccuracy, radius: OBJECT_MATCH_M });
   }
 }
+
+
+// ═══════════════════════════════════════════════════════════════
+// v8.16: ВЫБОР ДОМА ПО B-НОМЕРУ. Номер подтверждает человек: по модели шума
+// GPS ближайший контур совпадает с настоящим домом только в 64–100 %
+// случаев, а в тройку ближайших настоящий входит всегда. Поэтому ближайший
+// лишь предлагается, а форма открывается после тапа «Это тот дом».
+// ═══════════════════════════════════════════════════════════════
+const BUILDINGS_URL = 'do002_buildings.json';
+const PICK_NEAR_M = 40;       // радиус плана; дальше этого — «вне зоны / нет в списке»
+const PICK_FAR_M = 1000;      // дальше этого план и список целей не показываем (другой город)
+const PICK_MOVED_M = 40;      // ушёл дальше от места подтверждения — подтвердить заново
+// В реестр 15.12.2026 загружены предварительные паспорта по кадрам с дрона
+// (флаг PRELIMINARY_…). Это не полевой обмер. true = считать и их снятыми.
+const PICK_COUNT_PRELIMINARY = false;
+const PK_M_LAT = 111320;
+
+let pkData = null;            // здания с контурами в метрах (x — восток, y — юг)
+let pkLoad = 'idle';          // idle | loading | ok | error
+let pkOrigin = null;          // [lat, lon, метров в градусе долготы]
+let pkMe = null;              // { x, y }
+let pkSelId = null;
+let pkUserPicked = false;     // выбор сделан человеком: GPS его больше не меняет
+let pkManualOpen = false;
+let pkConfirmed = null;       // { value, id, lat, lng }
+let pkMovedNote = false;
+let pkPlanOn = false;         // план показан; иначе доступен только ручной ввод
+let pkSortMode = 'dist';
+let pkView = null;            // { cx, cy, mpp } — центр и метров на пиксель
+let pkFollow = true;          // вид держится за исследователя, пока план не двигали
+let pkHeld = false, pkDirty = false;
+let pkDefaultAt = 0;          // когда GPS сменил предложенный дом
+let registryOk = false;       // реестр хотя бы раз загружен (registryLoaded = true и при ошибке)
+
+function pkEsc(s) {
+  return String(s).replace(/[&<>"']/g, function(c) { return '&#' + c.charCodeAt(0) + ';'; });
+}
+
+function loadBuildings() {
+  if (pkLoad === 'ok' || pkLoad === 'loading') return;
+  pkLoad = 'loading';
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = setTimeout(function() { if (ctl) ctl.abort(); }, 12000);
+  fetch(BUILDINGS_URL, ctl ? { signal: ctl.signal } : undefined).then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function(d) {
+    const o = d.buildings[0].c;
+    pkOrigin = [o[0], o[1], PK_M_LAT * Math.cos(o[0] * Math.PI / 180)];
+    pkData = d.buildings.map(function(b) {
+      const c = pkXY(b.c[0], b.c[1]);
+      return {
+        id: b.id, n: b.n || null, s: b.s || '', a: b.a ? String(b.a).charAt(0) : '', t: b.t || '',
+        extra: b.l === 'дополнительный', x: c[0], y: c[1],
+        rings: (b.p || []).map(function(r) { return r.map(function(q) { return pkXY(q[0], q[1]); }); }),
+        dist: Infinity, done: false
+      };
+    });
+    pkLoad = 'ok';
+  }).catch(function() { pkLoad = 'error'; pkData = null; }).then(function() {
+    clearTimeout(timer);
+    updatePicker();
+  });
+}
+
+function pkXY(lat, lng) {
+  return [(lng - pkOrigin[1]) * pkOrigin[2], (pkOrigin[0] - lat) * PK_M_LAT];
+}
+
+// Метры от точки до ближайшего края контура; внутри контура — 0, иначе дом,
+// в который попала точка, мог бы проиграть соседу за стеной. Без контура
+// (руина R01) — расстояние до точки.
+function pkDistance(b, x, y) {
+  if (!b.rings.length) return Math.hypot(x - b.x, y - b.y);
+  let best = Infinity;
+  for (const r of b.rings) {
+    if (pointInPolygon(y, x, r.map(function(q) { return [q[1], q[0]]; }))) return 0;
+    for (let i = 1; i < r.length; i++) {
+      const ax = r[i - 1][0], ay = r[i - 1][1], dx = r[i][0] - ax, dy = r[i][1] - ay;
+      const len2 = dx * dx + dy * dy;
+      const k = len2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2)) : 0;
+      best = Math.min(best, Math.hypot(x - ax - k * dx, y - ay - k * dy));
+    }
+  }
+  return best;
+}
+
+function pkById(id) { return pkData ? pkData.find(function(b) { return b.id === id; }) : null; }
+function pkNearest() { return pkData.slice().sort(function(a, b) { return a.dist - b.dist; }); }
+
+// «b86», «В086» кириллицей → B086, если такой номер есть в данных;
+// всё остальное остаётся как введено.
+function pkNormalize(v) {
+  v = v.trim();
+  const m = /^(B|В|MS|R)\s*-?\s*(\d{1,3})$/i.exec(v);
+  if (!m || !pkData) return v;
+  const pre = m[1].toUpperCase().replace('В', 'B');
+  const b = pkById(pre + m[2].padStart(pre === 'R' ? 2 : 3, '0'));
+  return b ? b.id : v;
+}
+
+// Что будет подставлено в форму прямо сейчас: дом с плана или ручной ввод.
+function pkCurrentValue() {
+  return (pkManualOpen || !pkPlanOn) ? pkNormalize(document.getElementById('pkManual').value) : (pkSelId || '');
+}
+
+function pickerIsConfirmed() { return !!pkConfirmed; }
+
+function pickerReset() {
+  pkSelId = null; pkUserPicked = false; pkManualOpen = false; pkConfirmed = null;
+  pkMovedNote = false; pkMe = null; pkView = null; pkFollow = true;
+  document.getElementById('pkManual').value = '';
+  updatePicker();
+}
+
+// Вызывается при каждом новом GPS-фиксе, загрузке реестра и смене языка.
+function updatePicker() {
+  const box = document.getElementById('pickerBox');
+  // autoOpenFormPending: ждём первый фикс после «Зафиксировать»
+  if (!measurementStarted || autoOpenFormPending || savedLat === null) { box.style.display = 'none'; return; }
+  const lat = parseFloat(savedLat), lng = parseFloat(savedLng);
+  if (pkConfirmed && haversineMeters(lat, lng, pkConfirmed.lat, pkConfirmed.lng) > PICK_MOVED_M) {
+    pkConfirmed = null; pkUserPicked = false; pkManualOpen = false; pkMovedNote = true;
+    document.getElementById('pkManual').value = '';
+  }
+  if (pkLoad === 'ok') {
+    const p = pkXY(lat, lng);
+    pkMe = { x: p[0], y: p[1] };
+    pkData.forEach(function(b) {
+      b.dist = pkDistance(b, pkMe.x, pkMe.y);
+      b.done = registryOk && registryObjects.some(function(o) {
+        if (o.preliminary && !PICK_COUNT_PRELIMINARY) return false;
+        const q = pkXY(o.lat, o.lng);
+        return Math.abs(q[0] - b.x) < 200 && Math.abs(q[1] - b.y) < 200 && pkDistance(b, q[0], q[1]) <= OBJECT_MATCH_M;
+      });
+    });
+    if (!pkUserPicked && !pkManualOpen && !pkConfirmed) {
+      const near = pkNearest()[0];
+      const id = near.dist <= PICK_NEAR_M ? near.id : null;
+      if (id !== pkSelId) { pkSelId = id; pkDefaultAt = Date.now(); }
+    }
+    if (pkFollow) pkCenter(pkMe.x, pkMe.y, false);
+  }
+  pkRender();
+}
+
+// ── Действия ──
+function pickerSelect(id, center) {
+  if (pkConfirmed && pkConfirmed.id !== id) pkConfirmed = null;
+  pkSelId = id; pkUserPicked = true; pkManualOpen = false; pkMovedNote = false;
+  const b = pkById(id);
+  if (center && b) {
+    pkFollow = false;
+    pkCenter(b.x, b.y, true);
+    document.querySelector('.pk-plan').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  pkRender();
+}
+
+function pickerOpenManual() {
+  pkManualOpen = true; pkConfirmed = null; pkSelId = null; pkUserPicked = true;
+  pkRender();
+  document.getElementById('pkManual').focus();
+}
+
+function pickerManualInput() {
+  pkConfirmed = null; pkManualOpen = true; pkUserPicked = true; pkSelId = null;
+  const b = pkById(pkCurrentValue());
+  if (b) pkSelId = b.id;   // номер узнан: подсветить на плане
+  pkRender();
+}
+
+function pickerConfirm() {
+  const value = pkCurrentValue();
+  if (!value || pkConfirmed) return;
+  // GPS только что сменил предложенный дом: тап мог относиться к прежнему
+  if (!pkUserPicked && Date.now() - pkDefaultAt < 700) return;
+  pkConfirmed = { value: value, id: pkSelId, lat: parseFloat(savedLat), lng: parseFloat(savedLng) };
+  pkMovedNote = false;
+  pkRender();
+  const lb = document.getElementById('btnLaunch');
+  if (lb.style.display !== 'none') lb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function pickerSort(mode) { pkSortMode = mode; pkRender(); document.getElementById('pkList').scrollTop = 0; }
+function pickerToMe() { if (!pkMe) return; pkFollow = true; pkView = null; pkCenter(pkMe.x, pkMe.y, false); pkRender(); }
+
+// ── Отрисовка ──
+function pkMetaText(b) {
+  const out = [];
+  if (b.n) {
+    out.push(t('field.pick.targetNo', { n: b.n }) + (b.s ? ' · ' + b.s : ''));
+    if (b.a) out.push(t('field.pick.access', { a: b.a }));
+    if (b.t) out.push(b.t);
+    if (b.done) out.push(t('field.pick.done'));
+  } else {
+    out.push(t('field.pick.notTarget'));
+  }
+  return out.join(' · ');
+}
+function pkDistText(d) { return t('field.pick.m', { d: Math.round(d) }); }
+
+function pkRowHtml(b, cls) {
+  const sel = b.id === pkSelId;
+  return '<button type="button" class="' + cls + (sel ? ' sel' : '') + (b.done && cls === 'pk-row' ? ' done' : '') +
+    '" data-id="' + pkEsc(b.id) + '" aria-pressed="' + sel + '"><span class="pk-id">' + pkEsc(b.id) +
+    '</span><span class="pk-meta">' + pkEsc(pkMetaText(b)) + '</span><span class="pk-dist">' + pkEsc(pkDistText(b.dist)) + '</span></button>';
+}
+
+function pkRender() {
+  // Пока палец на панели, кнопки не пересоздаём: иначе очередной GPS-фикс
+  // «съедает» тап, начатый на старой кнопке.
+  if (pkHeld) { pkDirty = true; return; }
+  pkDirty = false;
+  const $ = function(id) { return document.getElementById(id); };
+  $('pickerBox').style.display = 'block';
+
+  const near = pkLoad === 'ok' ? pkNearest() : [];
+  const minDist = near.length ? near[0].dist : Infinity;
+  const showPlan = pkLoad === 'ok' && minDist <= PICK_FAR_M;
+  pkPlanOn = showPlan;
+  const outside = pkLoad === 'ok' && minDist > PICK_NEAR_M;
+
+  let warn = '';
+  if (pkLoad === 'loading' || pkLoad === 'idle') warn = t('field.pick.loading');
+  else if (pkLoad === 'error') warn = t('field.pick.loadError');
+  else if (!showPlan) warn = t('field.pick.farAway');
+  else if (outside) warn = t('field.pick.outside', { d: Math.round(minDist) });
+  if (pkMovedNote) warn = t('field.pick.moved') + (warn ? ' ' + warn : '');
+  $('pkWarn').textContent = warn;
+  $('pkWarn').style.display = warn ? 'block' : 'none';
+
+  $('pkCands').innerHTML = showPlan ? near.slice(0, 3).map(function(b) { return pkRowHtml(b, 'pk-cand'); }).join('') : '';
+
+  const manual = pkManualOpen || !showPlan;
+  $('pkOther').style.display = manual ? 'none' : 'block';
+  $('pkManual').style.display = manual ? 'block' : 'none';
+
+  const value = pkConfirmed ? pkConfirmed.value : pkCurrentValue();
+  const b = pkById(value);
+  const notes = [];
+  if (b && b.done) notes.push(t('field.pick.doneNote', { id: b.id }));
+  if (b && !b.n) notes.push(t('field.pick.notTargetNote', { id: b.id }));
+  if (b && b.dist > PICK_NEAR_M) notes.push(t('field.pick.farNote', { id: b.id, d: Math.round(b.dist) }));
+  $('pkNote').textContent = notes.join(' ');
+
+  const btn = $('pkConfirm');
+  btn.disabled = !value;
+  btn.className = 'btn-start pk-confirm' + (pkConfirmed ? ' done' : '');
+  btn.textContent = pkConfirmed ? t('field.pick.confirmed', { id: '' }).trim() + ' ' + value
+    : value ? t('field.pick.confirm', { id: '' }).trim() + ' ' + value : t('field.pick.chooseFirst');
+
+  $('pkPlanWrap').style.display = showPlan ? 'block' : 'none';
+  if (showPlan) { pkRenderList(); pkDraw(); }
+  refreshLaunchButton();
+}
+
+function pkRenderList() {
+  const cmp = pkSortMode === 'dist'
+    ? function(a, b) { return a.dist - b.dist; }
+    : function(a, b) { return a.id < b.id ? -1 : 1; };
+  const targets = pkData.filter(function(b) { return b.n; }).sort(cmp);
+  const rows = function(extra) {
+    return targets.filter(function(b) { return b.extra === extra; }).map(function(b) { return pkRowHtml(b, 'pk-row'); }).join('');
+  };
+  document.getElementById('pkList').innerHTML = rows(false) +
+    '<div class="pk-group">' + pkEsc(t('field.pick.extra')) + '</div>' + rows(true);
+  document.getElementById('pkRegNote').textContent = registryOk ? '' : t('field.pick.statusNotLoaded');
+  document.getElementById('pkSortDist').classList.toggle('active', pkSortMode === 'dist');
+  document.getElementById('pkSortNum').classList.toggle('active', pkSortMode === 'num');
+}
+
+function pkCenter(x, y, keepZoom) {
+  const mpp = pkView && (keepZoom || pkFollow) ? pkView.mpp : null;
+  pkView = { cx: x, cy: y, mpp: mpp };
+}
+
+function pkDraw() {
+  const svg = document.getElementById('pkSvg');
+  const w = svg.clientWidth, h = svg.clientHeight;
+  if (!w || !pkView) return;
+  // Стартовый масштаб: 40 м вокруг исследователя по меньшей стороне;
+  // если ближе 40 м домов нет, отодвигаемся до ближайшего.
+  if (!pkView.mpp) {
+    const r = Math.max(PICK_NEAR_M, Math.min(400, pkNearest()[0].dist + 25));
+    pkView.mpp = 2 * r / Math.min(w, h);
+  }
+  const m = pkView.mpp, x0 = pkView.cx - w * m / 2, y0 = pkView.cy - h * m / 2;
+  svg.setAttribute('viewBox', [x0, y0, w * m, h * m].join(' '));
+  const f = function(n) { return n.toFixed(2); };
+  let shapes = '', labels = '';
+  // выбранный дом рисуется последним, чтобы контур соседей его не перекрывал
+  pkData.slice().sort(function(a, b) { return (a.id === pkSelId) - (b.id === pkSelId) || !!a.n - !!b.n; }).forEach(function(b) {
+    const sel = b.id === pkSelId;
+    const cls = 'pk-b' + (b.n ? ' target' : '') + (b.done ? ' done' : '') + (sel ? ' sel' : '');
+    let d = b.rings.map(function(r) { return 'M' + r.map(function(q) { return f(q[0]) + ' ' + f(q[1]); }).join('L') + 'Z'; }).join('');
+    if (!d) { // R01: ромб постоянного экранного размера
+      const k = 9 * m;
+      d = 'M' + f(b.x) + ' ' + f(b.y - k) + 'L' + f(b.x + k) + ' ' + f(b.y) + 'L' + f(b.x) + ' ' + f(b.y + k) + 'L' + f(b.x - k) + ' ' + f(b.y) + 'Z';
+    }
+    shapes += '<path class="' + cls + '" data-id="' + pkEsc(b.id) + '" d="' + d + '"/>';
+    if (sel || m < 0.45 || (b.n && m < 1.1)) {
+      labels += '<text class="pk-t' + (sel ? ' sel' : b.n ? '' : ' plain') + '" x="' + f(b.x) + '" y="' + f(b.rings.length ? b.y : b.y - 18 * m) +
+        '" font-size="' + f((b.n || sel ? 13 : 11) * m) + '">' + pkEsc(b.id) + '</text>';
+    }
+  });
+  let me = '';
+  if (pkMe) {
+    me = '<circle class="pk-acc" cx="' + f(pkMe.x) + '" cy="' + f(pkMe.y) + '" r="' + f(savedAccuracy || 0) + '"/>' +
+      '<circle class="pk-me" cx="' + f(pkMe.x) + '" cy="' + f(pkMe.y) + '" r="' + f(7 * m) + '"/>';
+  }
+  svg.innerHTML = shapes + me + labels;
+}
+
+// ── Жесты плана: один палец двигает, два масштабируют, короткий тап выбирает ──
+(function() {
+  const svg = document.getElementById('pkSvg');
+  const pts = new Map();
+  let moved = 0, multi = false;
+  const toWorld = function(px, py) {
+    const r = svg.getBoundingClientRect(), m = pkView.mpp;
+    return [pkView.cx + (px - r.left - r.width / 2) * m, pkView.cy + (py - r.top - r.height / 2) * m];
+  };
+  const zoomAt = function(px, py, k) {
+    const a = toWorld(px, py);
+    pkView.mpp = Math.max(0.04, Math.min(4, pkView.mpp * k));
+    const b = toWorld(px, py);
+    pkView.cx += a[0] - b[0]; pkView.cy += a[1] - b[1];
+  };
+  svg.addEventListener('pointerdown', function(e) {
+    if (!pkView || !pkView.mpp) return;
+    if (!pts.size) { moved = 0; multi = false; }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size > 1) multi = true;
+    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  svg.addEventListener('pointermove', function(e) {
+    const prev = pts.get(e.pointerId);
+    if (!prev || !pkView) return;
+    const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+    if (pts.size === 1) {
+      moved += Math.hypot(dx, dy);
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (moved < 8 && !multi) return;
+      pkView.cx -= dx * pkView.mpp; pkView.cy -= dy * pkView.mpp;
+    } else if (pts.size === 2) {
+      const other = Array.from(pts.entries()).find(function(q) { return q[0] !== e.pointerId; })[1];
+      const d0 = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
+      const d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      pkView.cx -= dx / 2 * pkView.mpp; pkView.cy -= dy / 2 * pkView.mpp;
+      if (d0 > 5 && d1 > 5) zoomAt((e.clientX + other[0]) / 2, (e.clientY + other[1]) / 2, d0 / d1);
+    }
+    pkFollow = false;
+    pkDraw();
+  });
+  const end = function(e) {
+    if (!pts.delete(e.pointerId) || pts.size || e.type === 'pointercancel') return;
+    if (multi || moved >= 8 || !pkData || !pkView) return;
+    const p = toWorld(e.clientX, e.clientY);
+    // запас 14 px вокруг пальца: маленькие дома и маркер R01
+    const hit = pkData.map(function(b) { return [pkDistance(b, p[0], p[1]), b.id]; }).sort(function(a, b) { return a[0] - b[0]; })[0];
+    if (hit[0] <= 14 * pkView.mpp) pickerSelect(hit[1], false);
+  };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', end);
+  svg.addEventListener('wheel', function(e) {
+    if (!pkView || !pkView.mpp) return;
+    e.preventDefault(); pkFollow = false;
+    zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 1.2 : 1 / 1.2);
+    pkDraw();
+  }, { passive: false });
+  window.addEventListener('resize', function() { if (pkView && pkMe) pkDraw(); });
+
+  const box = document.getElementById('pickerBox');
+  box.addEventListener('click', function(e) {
+    const el = e.target.closest('button[data-id]');
+    if (el) pickerSelect(el.getAttribute('data-id'), el.classList.contains('pk-row'));
+  });
+  let release = null;
+  box.addEventListener('pointerdown', function(e) {
+    if (svg.contains(e.target)) return;
+    clearTimeout(release); pkHeld = true;
+  });
+  // click приходит сразу после pointerup, поэтому снимаем удержание до него,
+  // а отложенную отрисовку выполняем уже после
+  ['pointerup', 'pointercancel'].forEach(function(ev) {
+    window.addEventListener(ev, function() {
+      if (!pkHeld) return;
+      clearTimeout(release);
+      pkHeld = false;
+      const wasDirty = pkDirty;
+      release = setTimeout(function() { if (wasDirty && !pkHeld) updatePicker(); }, 60);
+    });
+  });
+})();
 
 // ═══════════════════════════════════════════════════════════════
 // v8.12: ОБЛЕГЧЁННАЯ ТОЧКА ПЛОТНОСТИ — только AD (A–D) и одно фото, для
@@ -1192,8 +1681,13 @@ function refreshLaunchButton() {
     url += '&' + ZONE_ENTRY + '=' + encodeURIComponent(activeZone);
   }
 
+  // v8.16: подтверждённый номер дома; без подтверждения кнопка неактивна
+  if (pickerIsConfirmed()) {
+    url += '&' + getActiveEntryId(currentFormLang, 'OBJECT_NAME', OBJECT_ENTRY) + '=' + encodeURIComponent(pkConfirmed.value);
+  }
+
   pendingFormUrl = url;
-  document.getElementById('btnLaunch').className = 'btn-launch';
+  document.getElementById('btnLaunch').className = pickerIsConfirmed() ? 'btn-launch' : 'btn-launch disabled';
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1214,6 +1708,7 @@ function openEmbeddedForm() {
   // iframe): так Google видит вход пользователя в аккаунт. Имя функции
   // сохранено, чтобы не трогать остальные вызовы.
   if (!pendingFormUrl) return;
+  if (!pickerIsConfirmed()) return; // v8.16: сначала «Это тот дом»
   if (watchId !== null) {
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
@@ -1300,6 +1795,7 @@ function resetForNextMeasurement() {
   detectedZoneId = null;
   manualZoneId = null;
   pendingFormUrl = null;
+  pickerReset(); // v8.16
 
   setGpsValueCoords(null); // null -> the dim "—" placeholder, see setGpsValueCoords
   document.getElementById('gpsAccuracy').textContent = '';
@@ -1315,6 +1811,7 @@ function resetForNextMeasurement() {
   loadRegistry();
 
   initStandbyPreview(); // ждём нажатия НАЧАЛО у следующего объекта
+  updatePicker(); // v8.16: измерение закончено, карточка выбора скрывается
 }
 
 function getLocation() {
@@ -1360,7 +1857,8 @@ function getLocation() {
         _lb.style.display = 'block';
         const _bn = document.getElementById('formPreviewBanner');
         if (_bn) { _bn.className = 'form-notice active'; _bn.textContent = t('field.form.activeNotice'); }
-        _lb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        updatePicker(); // v8.16: сначала подтверждение дома, поэтому прокрутка к карточке выбора
+        document.getElementById('pickerBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
       // v7.14 field.html: НЕ останавливаем слежение по достижении хорошей
@@ -1516,12 +2014,15 @@ function startMeasurement() {
   autoOpenFormPending = true;
   document.getElementById('btnStart').style.display = 'none';
   document.getElementById('btnRefix').style.display = 'block';
+  loadBuildings(); // v8.16
   getLocation();
 }
 
 function refixMeasurementGps() {
   measurementStarted = true;
   autoOpenFormPending = true;
+  pickerReset();   // v8.16: новая точка — дом подтверждается заново
+  loadBuildings(); // повтор, если в прошлый раз файл не загрузился
   getLocation();
 }
 
@@ -1544,6 +2045,7 @@ document.addEventListener('atrc:langchange', function() {
   // coords-type gpsValue needs no action — it's raw data, not translated
   updateZoneDisplay();
   updateObjectDisplay();
+  updatePicker(); // v8.16
   document.getElementById('lightCatDesc').textContent = lightCat ? t('field.light.cat' + lightCat) : t('field.light.pickCat');
 });
 
