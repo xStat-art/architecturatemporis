@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>ATRC · Field Launcher</title>
-<!-- field.html v8.16 (24.12.2026): выбор дома по B-номеру -->
+<!-- field.html v8.18 (26.12.2026): форма по группе дома (ist, kas), ссылка «Другая форма»; у дома без группы ссылки на обе формы; номер дома из адреса (?dom=B018). Публиковать вместе с do002_buildings.json версии 2026-12-25-gr -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -533,6 +533,11 @@
   </div>
 </div>
 <button class="btn-launch disabled" id="btnLaunch" type="button" data-i18n="field.btnLaunch" style="display:none;" onclick="openEmbeddedForm()">→ Open Field Form</button>
+<!-- v8.17: на случай, если материал дома не совпал с вопросами формы -->
+<div id="altFormBox" style="display:none; margin-bottom:14px;">
+  <div id="altFormLinks"></div>
+  <div class="pk-note" id="altFormNote"></div>
+</div>
 
 <div id="formEmbedBox" style="display:block; margin-bottom:14px;">
   <div id="formPreviewBanner" class="form-notice warn" data-i18n="field.form.previewWarn">Form preview. Enter data after you lock the object coordinates.</div>
@@ -602,6 +607,92 @@ const FORM_CONFIG = {
     entries: { GPS_TEXT: 'entry.1075279085', GPS_ACCURACY: 'entry.958104268', ZONE_ID_TEXT: 'entry.1099121252', OBJECT_NAME: 'entry.1901175494' }
   }
 };
+
+// ── v8.17: формы по группе материала фасада (поле gr в do002_buildings.json) ──
+// ist: камень, известковая штукатурка; kas: штукатурка по бетону или блоку.
+// Группа внутренняя: на экране не показывается и в ответ не попадает.
+// Формы ist и kas есть только на русском. Пустой адрес = открывается прежняя общая форма.
+const FORM_GROUP_URLS = {
+  ist: { ru: 'https://docs.google.com/forms/d/e/1FAIpQLSch1U5_BNXUvoj7EQqUiUGCdOt4hy-y0nbdKkumbDZoyJv9dA/viewform', en: '', sr: '' },
+  kas: { ru: 'https://docs.google.com/forms/d/e/1FAIpQLScfC-n48qCMV3z0kNvKsQl9KBTNpriaeAHkYK3UkGpF-yoaOg/viewform', en: '', sr: '' }
+};
+// Черновые тексты; при публикации перенести в i18n.js.
+// link и note: дом с группой. ist, kas, general, noteGeneral: дом без группы.
+const ALT_FORM_TEXT = {
+  ru: { link: 'Другая форма', note: 'Если вопросы не подходят к материалу дома, открой другую форму. Отправь только одну.',
+        ist: 'Форма: камень, известковая штукатурка', kas: 'Форма: штукатурка по бетону или блоку', general: 'Общая форма',
+        noteGeneral: 'Если фасад подходит под одно из этих описаний, открой эту форму. Отправь только одну.' },
+  en: { link: 'Other form', note: 'If the questions do not fit the material of the building, open the other form. Submit only one.',
+        ist: 'Form: stone, lime plaster', kas: 'Form: plaster over concrete or block', general: 'General form',
+        noteGeneral: 'If the facade fits one of these descriptions, open that form. Submit only one.' },
+  sr: { link: 'Drugi formular', note: 'Ako pitanja ne odgovaraju materijalu kuće, otvori drugi formular. Pošalji samo jedan.',
+        ist: 'Formular: kamen, krečni malter', kas: 'Formular: malter preko betona ili bloka', general: 'Opšti formular',
+        noteGeneral: 'Ako fasada odgovara jednom od ovih opisa, otvori taj formular. Pošalji samo jedan.' }
+};
+// { query, home, gr, value }: home = группа дома из каталога ('' если нет), gr = какая форма открывается ('' = общая)
+let pendingLaunch = null;   // подтверждённый дом, форма ещё не открыта
+let lastLaunch = null;      // то же для только что открытой формы, до начала следующего замера
+
+// Статус охраны (PSM 1.2) подставляется только в формы ist и kas: у общей формы другой текст варианта.
+const FORM_GROUP_PSM = {
+  ist: 'entry.248463374=1.2:+%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9+%D1%80%D0%B5%D0%B5%D1%81%D1%82%D1%80+%D0%BD%D0%B0%D1%81%D0%BB%D0%B5%D0%B4%D0%B8%D1%8F',
+  kas: 'entry.248463374=1.2:+%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9+%D1%80%D0%B5%D0%B5%D1%81%D1%82%D1%80+%D0%BD%D0%B0%D1%81%D0%BB%D0%B5%D0%B4%D0%B8%D1%8F'
+};
+function groupFormPrefill(gr, lang) {
+  return groupFormUrl(gr, lang) && FORM_GROUP_PSM[gr] ? '&' + FORM_GROUP_PSM[gr] : '';
+}
+
+function groupFormUrl(gr, lang) { return (FORM_GROUP_URLS[gr] && FORM_GROUP_URLS[gr][lang]) || ''; }
+
+// v8.18: какие формы предложить взамен текущей
+function altTargets(l) {
+  const ready = ['ist', 'kas'].filter(function(g) { return !!groupFormUrl(g, currentFormLang); });
+  if (l.home) return ready.length === 2 ? ready.filter(function(g) { return g !== l.gr; }) : [];
+  const list = ready.filter(function(g) { return g !== l.gr; });
+  if (l.gr) list.push(''); // от ist или kas можно вернуться к общей
+  return list;
+}
+
+function renderAltLink() {
+  const box = document.getElementById('altFormBox');
+  const links = document.getElementById('altFormLinks');
+  const l = pendingLaunch || lastLaunch;
+  const targets = l ? altTargets(l) : [];
+  links.textContent = '';
+  box.style.display = targets.length ? 'block' : 'none';
+  if (!targets.length) return;
+  const txt = ALT_FORM_TEXT[currentFormLang] || ALT_FORM_TEXT.en;
+  targets.forEach(function(g) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'map-link';
+    b.setAttribute('data-alt-form', g || 'general');
+    b.style.cssText = 'width:100%; background:transparent; font-family:Arial, sans-serif; cursor:pointer; margin-bottom:6px;';
+    b.textContent = '↗ ' + (l.home ? txt.link : txt[g || 'general']) + ': ' + l.value;
+    b.onclick = function() { openAltForm(g); };
+    links.appendChild(b);
+  });
+  document.getElementById('altFormNote').textContent = l.home ? txt.note : txt.noteGeneral;
+}
+
+function openAltForm(gr) {
+  const l = pendingLaunch || lastLaunch;
+  if (!l || altTargets(l).indexOf(gr) === -1) return;
+  const base = groupFormUrl(gr, currentFormLang) || getActiveFormBaseUrl(currentFormLang);
+  const prefill = groupFormPrefill(gr, currentFormLang);
+  const next = { query: l.query, home: l.home, gr: gr, value: l.value };
+  if (pendingLaunch) {        // форма ещё не открывалась: обычный путь со сбросом точки
+    pendingLaunch = next;
+    pendingFormUrl = base + next.query + prefill;
+    openEmbeddedForm();
+    return;
+  }
+  lastLaunch = next;          // та же точка и тот же дом, только другая форма
+  const w = window.open(base + next.query + prefill, '_blank');
+  renderAltLink();
+  if (!w) { window.location.href = base + next.query + prefill; }
+}
+
 const FORM_LANG_STORAGE_KEY = 'atrc_field_form_lang';
 let currentFormLang = 'en';
 
@@ -895,6 +986,13 @@ let pkView = null;            // { cx, cy, mpp } — центр и метров 
 let pkFollow = true;          // вид держится за исследователя, пока план не двигали
 let pkHeld = false, pkDirty = false;
 let pkDefaultAt = 0;          // когда GPS сменил предложенный дом
+// v8.18: номер дома из адреса страницы (field.html?dom=B018), для ссылки с карты.
+// Дом только предлагается: подтверждает его человек. Действует до открытия формы.
+let pkDom = (function() {
+  const m = /[?&]dom=([^&#]*)/.exec(location.search);
+  if (!m) return '';
+  try { return decodeURIComponent(m[1]).trim().slice(0, 10); } catch (e) { return ''; }
+})();
 let registryOk = false;       // реестр хотя бы раз загружен (registryLoaded = true и при ошибке)
 
 function pkEsc(s) {
@@ -916,6 +1014,7 @@ function loadBuildings() {
       const c = pkXY(b.c[0], b.c[1]);
       return {
         id: b.id, n: b.n || null, s: b.s || '', a: b.a ? String(b.a).charAt(0) : '', t: b.t || '',
+        gr: b.gr === 'ist' || b.gr === 'kas' ? b.gr : '', // v8.17
         extra: b.l === 'дополнительный', x: c[0], y: c[1],
         rings: (b.p || []).map(function(r) { return r.map(function(q) { return pkXY(q[0], q[1]); }); }),
         dist: Infinity, done: false
@@ -971,6 +1070,20 @@ function pkCurrentValue() {
 
 function pickerIsConfirmed() { return !!pkConfirmed; }
 
+function pkDomHouse() {
+  return pkDom ? (pkById(pkNormalize(pkDom)) || pkById(pkDom.toUpperCase())) : null;
+}
+// Номер использован или отвергнут: убираем и из адреса, иначе он вернётся при обновлении страницы.
+function pkDomClear() {
+  if (!pkDom) return;
+  pkDom = '';
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete('dom');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  } catch (e) {}
+}
+
 function pickerReset() {
   pkSelId = null; pkUserPicked = false; pkManualOpen = false; pkConfirmed = null;
   pkMovedNote = false; pkMe = null; pkView = null; pkFollow = true;
@@ -987,6 +1100,7 @@ function updatePicker() {
   if (pkConfirmed && haversineMeters(lat, lng, pkConfirmed.lat, pkConfirmed.lng) > PICK_MOVED_M) {
     pkConfirmed = null; pkUserPicked = false; pkManualOpen = false; pkMovedNote = true;
     document.getElementById('pkManual').value = '';
+    pkDomClear();
   }
   if (pkLoad === 'ok') {
     const p = pkXY(lat, lng);
@@ -999,12 +1113,20 @@ function updatePicker() {
         return Math.abs(q[0] - b.x) < 200 && Math.abs(q[1] - b.y) < 200 && pkDistance(b, q[0], q[1]) <= OBJECT_MATCH_M;
       });
     });
+    const domHouse = pkDomHouse(); // v8.18
+    if (domHouse && !pkUserPicked && !pkManualOpen && !pkConfirmed && pkNearest()[0].dist <= PICK_FAR_M) {
+      pkSelId = domHouse.id; pkUserPicked = true; // GPS его больше не меняет
+    }
     if (!pkUserPicked && !pkManualOpen && !pkConfirmed) {
       const near = pkNearest()[0];
       const id = near.dist <= PICK_NEAR_M ? near.id : null;
       if (id !== pkSelId) { pkSelId = id; pkDefaultAt = Date.now(); }
     }
     if (pkFollow) pkCenter(pkMe.x, pkMe.y, false);
+  } else if (pkLoad === 'error' && !pkUserPicked && !pkConfirmed && /^(B|В|MS|R|D)\d{1,3}$/i.test(pkDom)) {
+    // v8.18: каталог не загрузился, номер из ссылки ставим в ручное поле
+    document.getElementById('pkManual').value = pkDom.toUpperCase().replace('В', 'B');
+    pkUserPicked = true;
   }
   pkRender();
 }
@@ -1012,6 +1134,8 @@ function updatePicker() {
 // ── Действия ──
 function pickerSelect(id, center) {
   if (pkConfirmed && pkConfirmed.id !== id) pkConfirmed = null;
+  const domHouse = pkDomHouse();
+  if (domHouse && domHouse.id !== id) pkDomClear(); // v8.18: выбран другой дом
   pkSelId = id; pkUserPicked = true; pkManualOpen = false; pkMovedNote = false;
   const b = pkById(id);
   if (center && b) {
@@ -1024,6 +1148,7 @@ function pickerSelect(id, center) {
 
 function pickerOpenManual() {
   pkManualOpen = true; pkConfirmed = null; pkSelId = null; pkUserPicked = true;
+  pkDomClear(); // v8.18
   pkRender();
   document.getElementById('pkManual').focus();
 }
@@ -1668,7 +1793,7 @@ function refreshLaunchButton() {
   const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
-  let url = getActiveFormBaseUrl(currentFormLang) + '?usp=pp_url'
+  let url = '?usp=pp_url'
     + '&' + GPS_ENTRY + '=' + encodeURIComponent(coords)
     + '&' + DATE_ENTRY + '=' + encodeURIComponent(dateStr)
     + '&' + TIME_ENTRY + '=' + encodeURIComponent(timeStr)
@@ -1686,7 +1811,13 @@ function refreshLaunchButton() {
     url += '&' + getActiveEntryId(currentFormLang, 'OBJECT_NAME', OBJECT_ENTRY) + '=' + encodeURIComponent(pkConfirmed.value);
   }
 
-  pendingFormUrl = url;
+  // v8.17: форма группы дома; нет группы или адреса формы, значит прежняя общая форма
+  const house = pickerIsConfirmed() ? pkById(pkConfirmed.value) : null;
+  const home = house ? house.gr : '';
+  const groupUrl = groupFormUrl(home, currentFormLang);
+  pendingFormUrl = (groupUrl || getActiveFormBaseUrl(currentFormLang)) + url + groupFormPrefill(home, currentFormLang);
+  pendingLaunch = pickerIsConfirmed() ? { query: url, home: home, gr: groupUrl ? home : '', value: pkConfirmed.value } : null; // v8.18
+  renderAltLink();
   document.getElementById('btnLaunch').className = pickerIsConfirmed() ? 'btn-launch' : 'btn-launch disabled';
 }
 
@@ -1715,11 +1846,15 @@ function openEmbeddedForm() {
   }
   formWasLaunched = true;
   const url = pendingFormUrl;
+  lastLaunch = pendingLaunch; // v8.17: для ссылки «Другая форма» после открытия
   const w = window.open(url, '_blank');
   // v8.15: точка использована — сбрасываем её, чтобы следующий дом нельзя
   // было открыть со старыми координатами, датой и временем.
   resetForNextMeasurement();
-  if (!w) { window.location.href = url; }
+  if (!w) { window.location.href = url; return; }
+  // v8.18: вернувшись из формы, волонтёр сразу видит ссылку на другую форму
+  const altBox = document.getElementById('altFormBox');
+  if (altBox.style.display !== 'none') altBox.scrollIntoView({ block: 'center' });
 }
 
 function handleFormFrameLoad() {
@@ -1795,6 +1930,8 @@ function resetForNextMeasurement() {
   detectedZoneId = null;
   manualZoneId = null;
   pendingFormUrl = null;
+  pendingLaunch = null; // v8.17
+  pkDomClear();  // v8.18: следующий дом другой
   pickerReset(); // v8.16
 
   setGpsValueCoords(null); // null -> the dim "—" placeholder, see setGpsValueCoords
@@ -1812,6 +1949,7 @@ function resetForNextMeasurement() {
 
   initStandbyPreview(); // ждём нажатия НАЧАЛО у следующего объекта
   updatePicker(); // v8.16: измерение закончено, карточка выбора скрывается
+  renderAltLink(); // v8.17
 }
 
 function getLocation() {
@@ -2014,6 +2152,7 @@ function startMeasurement() {
   autoOpenFormPending = true;
   document.getElementById('btnStart').style.display = 'none';
   document.getElementById('btnRefix').style.display = 'block';
+  lastLaunch = null; renderAltLink(); // v8.17: новый замер, прежний дом больше не предлагаем
   loadBuildings(); // v8.16
   getLocation();
 }
@@ -2021,6 +2160,7 @@ function startMeasurement() {
 function refixMeasurementGps() {
   measurementStarted = true;
   autoOpenFormPending = true;
+  pendingLaunch = null; lastLaunch = null; renderAltLink(); // v8.17
   pickerReset();   // v8.16: новая точка — дом подтверждается заново
   loadBuildings(); // повтор, если в прошлый раз файл не загрузился
   getLocation();
@@ -2046,6 +2186,7 @@ document.addEventListener('atrc:langchange', function() {
   updateZoneDisplay();
   updateObjectDisplay();
   updatePicker(); // v8.16
+  renderAltLink(); // v8.17
   document.getElementById('lightCatDesc').textContent = lightCat ? t('field.light.cat' + lightCat) : t('field.light.pickCat');
 });
 
