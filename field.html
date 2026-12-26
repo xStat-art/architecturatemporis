@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>ATRC · Field Launcher</title>
-<!-- field.html v8.18 (26.12.2026): форма по группе дома (ist, kas), ссылка «Другая форма»; у дома без группы ссылки на обе формы; номер дома из адреса (?dom=B018). Публиковать вместе с do002_buildings.json версии 2026-12-25-gr -->
+<!-- field.html v8.19 (26.12.2026): подтверждённый номер и точка подтверждения не меняются, пока исследователь отходит; смена номера только с вопросом. v8.18: форма по группе дома (ist, kas), ссылка «Другая форма»; у дома без группы ссылки на обе формы; номер дома из адреса (?dom=B018). Публиковать вместе с do002_buildings.json версии 2026-12-25-gr -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -539,6 +539,9 @@
   <div class="pk-note" id="altFormNote"></div>
 </div>
 
+<!-- v8.19: если форма слетела или страница перезагрузилась -->
+<button type="button" class="btn-sec" id="btnReopen" style="display:none; width:100%; margin-bottom:14px;" onclick="reopenLastForm()"></button>
+
 <div id="formEmbedBox" style="display:block; margin-bottom:14px;">
   <div id="formPreviewBanner" class="form-notice warn" data-i18n="field.form.previewWarn">Form preview. Enter data after you lock the object coordinates.</div>
   <iframe id="formFrame" style="width:100%; height:65vh; border:1px solid #2e2e2e; background:#fff; display:block;"></iframe>
@@ -688,6 +691,7 @@ function openAltForm(gr) {
     return;
   }
   lastLaunch = next;          // та же точка и тот же дом, только другая форма
+  saveReopen(base + next.query + prefill, next.value); // v8.19
   const w = window.open(base + next.query + prefill, '_blank');
   renderAltLink();
   if (!w) { window.location.href = base + next.query + prefill; }
@@ -740,6 +744,7 @@ function applyUnifiedFieldLang(lang) {
     document.documentElement.setAttribute('lang', lang);
   }
   document.dispatchEvent(new CustomEvent('atrc:langchange', { detail: { lang: lang } }));
+  if (typeof REOPEN_TEXT !== 'undefined') renderReopen(); // v8.19
 }
 
 function selectUnifiedLang(lang) {
@@ -1097,11 +1102,6 @@ function updatePicker() {
   // autoOpenFormPending: ждём первый фикс после «Зафиксировать»
   if (!measurementStarted || autoOpenFormPending || savedLat === null) { box.style.display = 'none'; return; }
   const lat = parseFloat(savedLat), lng = parseFloat(savedLng);
-  if (pkConfirmed && haversineMeters(lat, lng, pkConfirmed.lat, pkConfirmed.lng) > PICK_MOVED_M) {
-    pkConfirmed = null; pkUserPicked = false; pkManualOpen = false; pkMovedNote = true;
-    document.getElementById('pkManual').value = '';
-    pkDomClear();
-  }
   if (pkLoad === 'ok') {
     const p = pkXY(lat, lng);
     pkMe = { x: p[0], y: p[1] };
@@ -1132,8 +1132,22 @@ function updatePicker() {
 }
 
 // ── Действия ──
+// v8.19: подтверждённый номер снимается только по явному согласию.
+const PK_UNLOCK_TEXT = {
+  ru: 'Номер {v} уже подтверждён. Сменить дом?',
+  sr: 'Broj {v} je već potvrđen. Promijeniti kuću?',
+  en: 'Number {v} is already confirmed. Change the building?'
+};
+function pkUnlock() {
+  if (!pkConfirmed) return true;
+  const txt = PK_UNLOCK_TEXT[currentFormLang] || PK_UNLOCK_TEXT.en;
+  if (!window.confirm(txt.replace('{v}', pkConfirmed.value))) return false;
+  pkConfirmed = null;
+  return true;
+}
+
 function pickerSelect(id, center) {
-  if (pkConfirmed && pkConfirmed.id !== id) pkConfirmed = null;
+  if (pkConfirmed && pkConfirmed.id !== id && !pkUnlock()) return;
   const domHouse = pkDomHouse();
   if (domHouse && domHouse.id !== id) pkDomClear(); // v8.18: выбран другой дом
   pkSelId = id; pkUserPicked = true; pkManualOpen = false; pkMovedNote = false;
@@ -1147,6 +1161,7 @@ function pickerSelect(id, center) {
 }
 
 function pickerOpenManual() {
+  if (!pkUnlock()) return;
   pkManualOpen = true; pkConfirmed = null; pkSelId = null; pkUserPicked = true;
   pkDomClear(); // v8.18
   pkRender();
@@ -1165,9 +1180,14 @@ function pickerConfirm() {
   if (!value || pkConfirmed) return;
   // GPS только что сменил предложенный дом: тап мог относиться к прежнему
   if (!pkUserPicked && Date.now() - pkDefaultAt < 700) return;
-  pkConfirmed = { value: value, id: pkSelId, lat: parseFloat(savedLat), lng: parseFloat(savedLng) };
+  // v8.19: точка, точность, время и зона берутся в момент подтверждения (у дома),
+  // а не там, откуда потом открывают форму.
+  pkConfirmed = { value: value, id: pkSelId, lat: savedLat, lng: savedLng, acc: savedAccuracy,
+    at: savedFixAt || new Date(),
+    zone: (objectMatch && objectMatch.state === 'repeat' && objectMatch.obj.zoneId) || detectedZoneId || manualZoneId };
   pkMovedNote = false;
   pkRender();
+  refreshLaunchButton();
   const lb = document.getElementById('btnLaunch');
   if (lb.style.display !== 'none') lb.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -1225,13 +1245,14 @@ function pkRender() {
   const manual = pkManualOpen || !showPlan;
   $('pkOther').style.display = manual ? 'none' : 'block';
   $('pkManual').style.display = manual ? 'block' : 'none';
+  $('pkManual').readOnly = !!pkConfirmed; // v8.19
 
   const value = pkConfirmed ? pkConfirmed.value : pkCurrentValue();
   const b = pkById(value);
   const notes = [];
   if (b && b.done) notes.push(t('field.pick.doneNote', { id: b.id }));
   if (b && !b.n) notes.push(t('field.pick.notTargetNote', { id: b.id }));
-  if (b && b.dist > PICK_NEAR_M) notes.push(t('field.pick.farNote', { id: b.id, d: Math.round(b.dist) }));
+  if (b && !pkConfirmed && b.dist > PICK_NEAR_M) notes.push(t('field.pick.farNote', { id: b.id, d: Math.round(b.dist) }));
   $('pkNote').textContent = notes.join(' ');
 
   const btn = $('pkConfirm');
@@ -1784,11 +1805,12 @@ let pendingFormUrl = null;
 
 function refreshLaunchButton() {
   if (savedLat === null) return;
-  const coords = savedLat + ', ' + savedLng;
+  const fix = pickerIsConfirmed() ? pkConfirmed : null; // v8.19
+  const coords = fix ? fix.lat + ', ' + fix.lng : savedLat + ', ' + savedLng;
 
   // v8.15: дата и время берутся из момента фиксации точки, а не из момента
   // сборки ссылки (её пересобирают и смена языка, и выбор зоны).
-  const now = savedFixAt || new Date();
+  const now = (fix && fix.at) || savedFixAt || new Date();
   const pad = n => String(n).padStart(2, '0');
   const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -1797,11 +1819,11 @@ function refreshLaunchButton() {
     + '&' + GPS_ENTRY + '=' + encodeURIComponent(coords)
     + '&' + DATE_ENTRY + '=' + encodeURIComponent(dateStr)
     + '&' + TIME_ENTRY + '=' + encodeURIComponent(timeStr)
-    + '&' + ACCURACY_ENTRY + '=' + encodeURIComponent(savedAccuracy);
+    + '&' + ACCURACY_ENTRY + '=' + encodeURIComponent(fix ? fix.acc : savedAccuracy);
 
   // v8.12: повторный замер — зона из паспорта (см. OBJECT_MATCH_M выше)
   const passportZone = (objectMatch && objectMatch.state === 'repeat') ? objectMatch.obj.zoneId : null;
-  const activeZone = passportZone || detectedZoneId || manualZoneId;
+  const activeZone = (fix && fix.zone) || passportZone || detectedZoneId || manualZoneId;
   if (activeZone) {
     url += '&' + ZONE_ENTRY + '=' + encodeURIComponent(activeZone);
   }
@@ -1846,6 +1868,7 @@ function openEmbeddedForm() {
   }
   formWasLaunched = true;
   const url = pendingFormUrl;
+  saveReopen(url, pendingLaunch && pendingLaunch.value); // v8.19
   lastLaunch = pendingLaunch; // v8.17: для ссылки «Другая форма» после открытия
   const w = window.open(url, '_blank');
   // v8.15: точка использована — сбрасываем её, чтобы следующий дом нельзя
@@ -2166,7 +2189,40 @@ function refixMeasurementGps() {
   getLocation();
 }
 
+// v8.19: последняя открытая форма хранится на телефоне 3 часа: тот же номер,
+// та же точка и время, даже после перезагрузки страницы.
+const REOPEN_KEY = 'atrc_field_reopen';
+const REOPEN_TTL_MS = 3 * 3600 * 1000;
+const REOPEN_TEXT = {
+  ru: '↻ Открыть форму снова: {v}',
+  sr: '↻ Ponovo otvori obrazac: {v}',
+  en: '↻ Open the form again: {v}'
+};
+function saveReopen(url, value) {
+  if (!value) return;
+  try { localStorage.setItem(REOPEN_KEY, JSON.stringify({ url: url, value: value, t: Date.now() })); } catch (e) {}
+  renderReopen();
+}
+function readReopen() {
+  try {
+    const r = JSON.parse(localStorage.getItem(REOPEN_KEY));
+    return r && Date.now() - r.t < REOPEN_TTL_MS ? r : null;
+  } catch (e) { return null; }
+}
+function renderReopen() {
+  const r = readReopen();
+  const b = document.getElementById('btnReopen');
+  b.style.display = r ? 'block' : 'none';
+  if (r) b.textContent = (REOPEN_TEXT[currentFormLang] || REOPEN_TEXT.en).replace('{v}', r.value);
+}
+function reopenLastForm() {
+  const r = readReopen();
+  if (!r) { renderReopen(); return; }
+  if (!window.open(r.url, '_blank')) window.location.href = r.url;
+}
+
 initStandbyPreview();
+renderReopen();
 loadZones();
 loadRegistry();
 
