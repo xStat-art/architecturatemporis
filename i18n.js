@@ -660,7 +660,7 @@ const TRANSLATIONS = {
   'map.recalcBtn':        { en: '\u21bb Recalculate zone assignments', sr: '\u21bb Ponovo izračunaj dodelu zona' },
   'map.recalcHint':       { en: 'Run after editing a boundary — fixes Zone_ID on existing objects whose GPS now falls in a different zone.', sr: 'Pokrenite nakon izmene granice — ispravlja Zone_ID kod postojećih objekata čiji GPS sada pripada drugoj zoni.' },
   'map.loadingFieldData': { en: 'Loading field data', sr: 'Učitavanje terenskih podataka' },
-  'map.zoneSummary':      { en: 'Zone Summary', sr: 'Pregled zone' },
+  'map.zoneSummary':      { en: 'All zones', sr: 'Sve zone' },
   'map.category':         { en: 'Category', sr: 'Kategorija' },
   'map.weightedByPsm':    { en: 'weighted by PSM', sr: 'ponderisano sa PSM' },
   'map.objects':          { en: 'Objects', sr: 'Objekti' },
