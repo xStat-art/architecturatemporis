@@ -1497,6 +1497,57 @@ function updateZoneLabelScale() {
 }
 map.on('zoomend', updateZoneLabelScale);
 
+// ── СВОРАЧИВАНИЕ ПЛАШКИ ЗОНЫ ────────────────────────────────────
+// Щелчок по плашке сворачивает её в узкую полоску, повторный разворачивает.
+const collapsedZones = new Set();
+(function () {
+  const css = document.createElement('style');
+  css.textContent =
+    '.zl-box{pointer-events:auto;cursor:pointer}' +
+    '.zl-box::after{content:"\\25B4  hide";display:block;font-size:7px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.55);margin-top:2px}' +
+    '.zl-box.zl-min{white-space:nowrap;max-width:none!important;padding:1px 8px!important;line-height:12px}' +
+    '.zl-box>.zl-short{display:none}' +
+    '.zl-box.zl-min>*{display:none!important}' +
+    '.zl-box.zl-min>.zl-short{display:inline!important;margin-right:5px;color:#fff;font-size:9px;letter-spacing:1px;font-weight:700}' +
+    '.zl-box.zl-min::after{content:"\\25BE";display:inline;font-size:9px;margin:0}';
+  document.head.appendChild(css);
+
+  const pane = map.getPanes().markerPane;
+  const boxOf = e => e.target.closest('.zl-box');
+  let downAt = null;
+  pane.addEventListener('mousedown', e => { downAt = [e.clientX, e.clientY]; });
+  pane.addEventListener('click', e => {
+    const box = boxOf(e);
+    if (!box || e.target.closest('button')) return;
+    e.stopPropagation();
+    // перетаскивание карты за плашку щелчком не считается
+    if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    const id = box.dataset.zone;
+    if (collapsedZones.has(id)) collapsedZones.delete(id); else collapsedZones.add(id);
+    applyZoneCollapse();
+  });
+  pane.addEventListener('dblclick', e => { if (boxOf(e)) e.stopPropagation(); });
+})();
+
+function applyZoneCollapse() {
+  document.querySelectorAll('.zone-label > div, .zone-label-prior > div.zl-pill').forEach(box => {
+    const id = (box.firstElementChild && box.firstElementChild.textContent || '').replace('★', '').trim();
+    if (!/^ZN/.test(id)) return;
+    box.dataset.zone = id;
+    // на полоске только короткий номер зоны и CI_zone
+    if (!box.querySelector('.zl-short')) {
+      const ci = /CI_zone \(w\) ([\d.]+)/i.exec(box.textContent);
+      const short = document.createElement('span');
+      short.className = 'zl-short';
+      short.textContent = id.replace(/^ZN·[^·]+·[^·]+·/, '') + (ci ? ' · ' + ci[1] : '');
+      box.appendChild(short);
+    }
+    box.classList.add('zl-box');
+    box.classList.toggle('zl-min', collapsedZones.has(id));
+    box.title = collapsedZones.has(id) ? 'Click to show zone data' : 'Click to collapse';
+  });
+}
+
 // ═══════════════════════════════════════════════════════════════
 // v8.0: DEEP LINK FROM field.html — ?lat=..&lng=.. приходит, когда
 // исследователь в поле нажал "Create new zone here" (Сценарий Б —
@@ -3189,6 +3240,7 @@ function renderZones(zonesMap, drawnZones, fitBounds) {
   // иначе свежедобавленные маркеры при следующей загрузке данных на том же
   // уровне зума временно вернутся к 100% до следующего события zoomend.
   updateZoneLabelScale();
+  applyZoneCollapse();
 
   // ── Object markers (all zones) ─────────────────────────────
   allObjects.forEach(obj => {
